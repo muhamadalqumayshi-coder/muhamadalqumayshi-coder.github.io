@@ -1,0 +1,1159 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>توصيل العبر</title>
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="توصيل العبر">
+<meta name="theme-color" content="#1B120C">
+<link rel="manifest" id="pwaManifest">
+<link rel="apple-touch-icon" id="appleIcon">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Almarai:wght@400;700;800&family=Tajawal:wght@300;400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg-deep:#1B120C;
+  --bg-panel:#241811;
+  --surface:#33241A;
+  --surface-hi:#402D20;
+  --gold:#D4A64A;
+  --gold-soft:#E8C878;
+  --spice:#B5432E;
+  --spice-soft:#D25940;
+  --sage:#5C7A5A;
+  --text:#F5EBDD;
+  --text-muted:#C9B79E;
+  --line:#4A382A;
+  --radius:16px;
+}
+*{box-sizing:border-box;}
+html,body{margin:0;padding:0;}
+body{
+  background:
+    radial-gradient(circle at 15% 0%, rgba(212,166,74,0.08), transparent 45%),
+    radial-gradient(circle at 90% 20%, rgba(181,67,46,0.10), transparent 40%),
+    var(--bg-deep);
+  color:var(--text);
+  font-family:'Tajawal',sans-serif;
+  min-height:100vh;
+  padding-bottom:100px;
+}
+h1,h2,h3,h4{font-family:'Almarai',sans-serif; margin:0;}
+button{font-family:inherit; cursor:pointer;}
+::selection{background:var(--gold); color:var(--bg-deep);}
+
+/* Qamariya arch pattern strip */
+.qamariya-strip{
+  height:10px;
+  background: repeating-linear-gradient(90deg,
+    var(--gold) 0 14px, var(--spice) 14px 28px, var(--sage) 28px 42px, transparent 42px 56px);
+  opacity:0.85;
+}
+
+/* Header */
+header.top{
+  padding:22px 20px 26px;
+  text-align:center;
+  position:relative;
+  border-bottom:1px solid var(--line);
+  background:linear-gradient(180deg, rgba(212,166,74,0.06), transparent);
+}
+.brand{
+  display:inline-flex; align-items:center; gap:10px; justify-content:center;
+}
+.brand-arch{
+  width:46px;height:46px;border-radius:50% 50% 4px 4px / 60% 60% 4px 4px;
+  background:linear-gradient(160deg, var(--gold), var(--spice));
+  display:flex;align-items:center;justify-content:center;
+  font-size:22px;
+  box-shadow:0 4px 14px rgba(0,0,0,0.4);
+}
+header.top h1{font-size:26px; color:var(--gold-soft); letter-spacing:0.5px;}
+header.top p{margin:4px 0 0; color:var(--text-muted); font-size:13px;}
+.admin-link{
+  position:absolute; left:16px; top:20px;
+  font-size:11px; color:var(--text-muted); opacity:0.35;
+  background:none; border:none; padding:6px;
+}
+.admin-link:hover{opacity:0.8;}
+.install-link{
+  position:absolute; left:auto; right:16px; top:20px;
+  font-size:11px; color:var(--gold-soft); opacity:0.8;
+  background:none; border:none; padding:6px;
+}
+.install-link:hover{opacity:1;}
+
+/* Sections */
+main{max-width:960px; margin:0 auto; padding:24px 16px;}
+.section-title{
+  display:flex; align-items:center; gap:10px; margin:6px 0 16px;
+}
+.section-title h2{font-size:19px; color:var(--gold-soft);}
+.section-title .rule{flex:1; height:1px; background:var(--line);}
+
+/* Restaurant grid */
+.grid{display:grid; grid-template-columns:repeat(auto-fill,minmax(160px,1fr)); gap:14px;}
+.r-card{
+  background:var(--surface);
+  border:1px solid var(--line);
+  border-radius:var(--radius) var(--radius) 8px 8px;
+  overflow:hidden;
+  transition:transform .15s ease, border-color .15s ease;
+  text-align:center;
+  position:relative;
+}
+.r-card:hover{transform:translateY(-3px); border-color:var(--gold);}
+.r-card .arch-top{
+  height:64px;
+  background:linear-gradient(160deg, var(--surface-hi), var(--surface));
+  display:flex;align-items:center;justify-content:center;
+  font-size:30px;
+  border-bottom:2px solid var(--gold);
+  border-radius:50% 50% 0 0 / 80% 80% 0 0;
+  margin:0 8px;
+}
+.r-card button.enter{
+  width:100%; background:transparent; border:none; color:var(--text);
+  padding:12px 8px 14px; font-family:'Tajawal',sans-serif;
+}
+.r-card .rname{font-weight:700; font-size:14.5px; display:block; margin-bottom:2px;}
+.r-card .rstate{font-size:11px; color:var(--text-muted);}
+
+/* Restaurant detail */
+.detail-header{
+  display:flex; align-items:center; gap:12px; margin-bottom:14px;
+}
+.back-btn{
+  background:var(--surface); border:1px solid var(--line); color:var(--gold-soft);
+  border-radius:10px; padding:8px 14px; font-size:13px;
+}
+.tabs{display:flex; gap:8px; margin:14px 0 20px; flex-wrap:wrap;}
+.tab{
+  padding:9px 18px; border-radius:999px; border:1px solid var(--line);
+  background:var(--surface); color:var(--text-muted); font-weight:700; font-size:13.5px;
+}
+.tab.active{background:linear-gradient(120deg,var(--gold),var(--spice-soft)); color:#231609; border-color:transparent;}
+
+.item{
+  display:flex; align-items:center; gap:12px;
+  background:var(--surface); border:1px solid var(--line);
+  border-radius:12px; padding:10px 12px; margin-bottom:10px;
+}
+.item-icon{
+  width:46px;height:46px; border-radius:10px; flex:0 0 auto;
+  background:var(--surface-hi); display:flex;align-items:center;justify-content:center; font-size:22px;
+  overflow:hidden;
+}
+.item-icon img{width:100%;height:100%;object-fit:cover;}
+.item-info{flex:1; min-width:0;}
+.item-info .iname{font-weight:700; font-size:14.5px; display:block;}
+.item-info .iprice{color:var(--gold-soft); font-size:13px;}
+.item-add{
+  background:var(--gold); color:#231609; border:none; border-radius:10px;
+  width:36px; height:36px; font-size:20px; font-weight:800; flex:0 0 auto;
+}
+.empty-note{color:var(--text-muted); font-size:13.5px; padding:20px; text-align:center; border:1px dashed var(--line); border-radius:12px;}
+
+/* Floating buttons */
+.fab-row{position:fixed; bottom:18px; left:0; right:0; display:flex; flex-wrap:wrap; justify-content:center; gap:8px; z-index:40; pointer-events:none; padding:0 10px;}
+.fab{
+  pointer-events:auto;
+  display:flex; align-items:center; gap:8px;
+  background:linear-gradient(120deg,var(--gold),var(--spice-soft));
+  color:#231609; border:none; border-radius:999px; padding:13px 18px;
+  font-weight:800; font-size:14px; box-shadow:0 8px 20px rgba(0,0,0,0.45);
+}
+.fab.secondary{background:var(--surface); color:var(--text); border:1px solid var(--gold);}
+.fab .badge{background:#231609; color:var(--gold-soft); border-radius:999px; padding:1px 8px; font-size:12px;}
+
+/* Drawer / Modal */
+.overlay{position:fixed; inset:0; background:rgba(10,6,3,0.65); z-index:60; display:none; align-items:flex-end; justify-content:center;}
+.overlay.show{display:flex;}
+.overlay.center{align-items:center;}
+.sheet{
+  background:var(--bg-panel); border:1px solid var(--line);
+  border-radius:20px 20px 0 0; width:100%; max-width:520px;
+  max-height:88vh; overflow-y:auto; padding:20px;
+}
+.overlay.center .sheet{border-radius:18px; max-height:90vh;}
+.sheet-head{display:flex; justify-content:space-between; align-items:center; margin-bottom:14px;}
+.sheet-head h3{color:var(--gold-soft); font-size:18px;}
+.close-x{background:var(--surface); border:1px solid var(--line); color:var(--text); border-radius:10px; width:32px;height:32px; font-size:16px;}
+
+.cart-line{display:flex; align-items:center; gap:10px; border-bottom:1px solid var(--line); padding:10px 0;}
+.cart-line .cname{flex:1; font-size:14px;}
+.cart-line .cprice{color:var(--gold-soft); font-size:13px;}
+.qty-ctrl{display:flex; align-items:center; gap:6px;}
+.qty-ctrl button{background:var(--surface); border:1px solid var(--line); color:var(--text); width:26px;height:26px; border-radius:8px;}
+.cart-total{display:flex; justify-content:space-between; font-weight:800; font-size:17px; margin:16px 0; color:var(--gold-soft);}
+.primary-btn{
+  width:100%; background:linear-gradient(120deg,var(--gold),var(--spice-soft)); color:#231609;
+  border:none; padding:13px; border-radius:12px; font-weight:800; font-size:15px;
+}
+.secondary-btn{
+  width:100%; background:var(--surface); border:1px solid var(--line); color:var(--text);
+  padding:12px; border-radius:12px; font-weight:700; font-size:14px; margin-top:8px;
+}
+.danger-btn{background:var(--spice); color:#fff; border:none; padding:8px 12px; border-radius:8px; font-size:12.5px;}
+
+label{display:block; font-size:12.5px; color:var(--text-muted); margin:10px 0 4px;}
+input,select,textarea{
+  width:100%; background:var(--surface); border:1px solid var(--line); color:var(--text);
+  padding:10px 12px; border-radius:10px; font-family:'Tajawal',sans-serif; font-size:14px;
+}
+.field-row{display:flex; gap:10px;}
+.field-row > div{flex:1;}
+
+.admin-tabs{display:flex; gap:6px; margin-bottom:16px; flex-wrap:wrap;}
+.admin-tabs button{padding:8px 14px; border-radius:10px; border:1px solid var(--line); background:var(--surface); color:var(--text-muted); font-size:12.5px; font-weight:700;}
+.admin-tabs button.active{background:var(--gold); color:#231609; border-color:transparent;}
+
+.mini-card{background:var(--surface); border:1px solid var(--line); border-radius:12px; padding:12px; margin-bottom:10px;}
+.mini-card .row{display:flex; justify-content:space-between; align-items:center; gap:8px;}
+.pill{font-size:11px; padding:2px 8px; border-radius:999px; background:var(--surface-hi); color:var(--text-muted);}
+.pill.on{background:var(--sage); color:#0e150e;}
+hr.sep{border:none; border-top:1px solid var(--line); margin:16px 0;}
+.note{font-size:12px; color:var(--text-muted); line-height:1.7;}
+.order-log{border:1px solid var(--line); border-radius:12px; padding:12px; margin-bottom:10px; background:var(--surface);}
+.order-log .meta{font-size:11.5px; color:var(--text-muted); margin-top:6px;}
+
+.toast{
+  position:fixed; bottom:100px; left:50%; transform:translateX(-50%);
+  background:var(--gold); color:#231609; padding:10px 18px; border-radius:999px;
+  font-weight:700; font-size:13.5px; z-index:90; opacity:0; transition:opacity .25s;
+  pointer-events:none;
+}
+.toast.show{opacity:1;}
+
+@media(max-width:480px){
+  header.top h1{font-size:22px;}
+  .grid{grid-template-columns:repeat(auto-fill,minmax(140px,1fr));}
+  .fab{padding:11px 14px; font-size:13px;}
+}
+</style>
+</head>
+<body>
+
+<div class="qamariya-strip"></div>
+<header class="top">
+  <button class="admin-link" id="adminLinkBtn">الضبط</button>
+  <button class="install-link" id="installLinkBtn">📲 تثبيت التطبيق</button>
+  <div class="brand">
+    <div class="brand-arch">🍽️</div>
+    <div>
+      <h1>توصيل العبر</h1>
+      <p>اطلب طعامك المفضل ووصّله إليك</p>
+    </div>
+  </div>
+</header>
+
+<main id="mainArea"></main>
+
+<div class="fab-row">
+  <button class="fab secondary" id="refreshFab">🔄 تحديث</button>
+  <button class="fab secondary" id="supportFab">💬 خدمة العملاء</button>
+  <button class="fab" id="cartFab">🧺 السلة <span class="badge" id="cartCount">0</span></button>
+</div>
+
+<!-- Install app overlay -->
+<div class="overlay center" id="installOverlay">
+  <div class="sheet">
+    <div class="sheet-head"><h3>📲 تثبيت التطبيق على شاشتك</h3><button class="close-x" data-close="installOverlay">✕</button></div>
+    <div class="mini-card">
+      <div style="font-weight:800; color:var(--gold-soft); margin-bottom:6px;">🍎 آيفون (Safari)</div>
+      <div class="note" style="line-height:2;">1. اضغط زر المشاركة ⬆️ الموجود بالأسفل في المتصفح.<br>2. اختر "إضافة إلى الشاشة الرئيسية" Add to Home Screen.<br>3. اضغط "إضافة". ستظهر أيقونة التطبيق على شاشتك وتفتح بدون شريط المتصفح.</div>
+    </div>
+    <div class="mini-card">
+      <div style="font-weight:800; color:var(--gold-soft); margin-bottom:6px;">🤖 أندرويد (Chrome)</div>
+      <div class="note" style="line-height:2;">1. اضغط قائمة النقاط الثلاث ⋮ أعلى المتصفح.<br>2. اختر "إضافة إلى الشاشة الرئيسية" أو "تثبيت التطبيق".<br>3. اضغط "تثبيت". ستظهر أيقونة التطبيق على شاشتك مباشرة.</div>
+    </div>
+    <button class="primary-btn" id="androidInstallBtn" style="display:none;">تثبيت الآن مباشرة</button>
+    <p class="note" style="margin-top:10px;">بعد التثبيت، يفتح التطبيق كأيقونة مستقلة على الشاشة، والعميل لا يرى رابط المتصفح إطلاقاً — والمزامنة التلقائية تستمر بالعمل كالمعتاد.</p>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<!-- Cart overlay -->
+<div class="overlay" id="cartOverlay">
+  <div class="sheet">
+    <div class="sheet-head"><h3>سلتك</h3><button class="close-x" data-close="cartOverlay">✕</button></div>
+    <div id="cartLines"></div>
+
+    <div id="cartBankInfo"></div>
+
+    <label>موقعك (وصف المكان أو رابط الموقع)</label>
+    <div class="field-row">
+      <div><input type="text" id="cartLocation" placeholder="مثال: بجانب مسجد كذا، أو رابط خرائط قوقل"></div>
+    </div>
+    <button class="secondary-btn" id="useMyLocationBtn" style="margin-top:6px;">📍 استخدام موقعي الحالي</button>
+    <div class="note" id="cartWaNote" style="margin-top:8px;"></div>
+
+    <label>ملاحظاتك</label>
+    <textarea id="cartNotes" rows="2" placeholder="أي ملاحظات على الطلب (اختياري)"></textarea>
+
+    <div class="mini-card" id="cartFeeRow" style="margin-top:12px; display:flex; justify-content:space-between; align-items:center;">
+      <span class="note" id="cartFeeText" style="font-size:13px;"></span>
+    </div>
+
+    <div class="cart-total"><span>الإجمالي شامل التوصيل</span><span id="cartTotal">0 ر.ي</span></div>
+    <button class="primary-btn" id="sendOrderBtn">إرسال الطلب عبر واتساب</button>
+  </div>
+</div>
+
+<!-- Admin login overlay -->
+<div class="overlay center" id="loginOverlay">
+  <div class="sheet">
+    <div class="sheet-head"><h3>دخول لوحة الضبط</h3><button class="close-x" data-close="loginOverlay">✕</button></div>
+    <label>اسم المستخدم</label>
+    <input type="text" id="loginUser" placeholder="admin">
+    <label>كلمة المرور</label>
+    <input type="password" id="loginPass" placeholder="••••••">
+    <button class="primary-btn" style="margin-top:14px;" id="loginSubmit">دخول</button>
+  </div>
+</div>
+
+<!-- Admin panel overlay -->
+<div class="overlay" id="adminOverlay">
+  <div class="sheet" style="max-width:640px;">
+    <div class="sheet-head"><h3>لوحة الضبط</h3><button class="close-x" data-close="adminOverlay">✕</button></div>
+    <div class="admin-tabs">
+      <button class="atab active" data-atab="restaurants">المطاعم</button>
+      <button class="atab" data-atab="settings">الإعدادات</button>
+      <button class="atab" data-atab="banks">الحسابات البنكية</button>
+      <button class="atab" data-atab="orders">الطلبات</button>
+      <button class="atab" data-atab="security">الأمان</button>
+    </div>
+    <div id="adminBody"></div>
+  </div>
+</div>
+
+<!-- Item edit overlay -->
+<div class="overlay center" id="itemOverlay">
+  <div class="sheet">
+    <div class="sheet-head"><h3 id="itemFormTitle">إضافة صنف</h3><button class="close-x" data-close="itemOverlay">✕</button></div>
+    <label>اسم الصنف</label>
+    <input type="text" id="itemName">
+    <div class="field-row">
+      <div><label>السعر (ر.ي)</label><input type="number" id="itemPrice"></div>
+      <div><label>رابط صورة (اختياري)</label><input type="text" id="itemImage" placeholder="https://..."></div>
+    </div>
+    <label>أيقونة بديلة (إيموجي) إن لم تتوفر صورة</label>
+    <input type="text" id="itemEmoji" placeholder="🍛" maxlength="4">
+    <button class="primary-btn" style="margin-top:14px;" id="itemSaveBtn">حفظ الصنف</button>
+  </div>
+</div>
+
+<!-- Restaurant edit overlay -->
+<div class="overlay center" id="restOverlay">
+  <div class="sheet">
+    <div class="sheet-head"><h3 id="restFormTitle">تعديل مطعم</h3><button class="close-x" data-close="restOverlay">✕</button></div>
+    <label>اسم المطعم</label>
+    <input type="text" id="restName">
+    <label>أيقونة المطعم (إيموجي)</label>
+    <input type="text" id="restEmoji" maxlength="4" placeholder="🍽️">
+    <button class="primary-btn" style="margin-top:14px;" id="restSaveBtn">حفظ المطعم</button>
+  </div>
+</div>
+
+<script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore-compat.js"></script>
+<script>
+/* ======================================================================
+   ⚙️ إعدادات Firebase — الصق هنا الكود اللي حصلت عليه من Firebase Console
+   (الاستبدال البسيط لهذا الكائن فقط، لا شيء آخر تحتاج تغييره)
+   ====================================================================== */
+const firebaseConfig = {
+  apiKey: "AIzaSyADdNUduechQqSMGd-Yy0YI1yvDHO7qFzY",
+  authDomain: "mohammed-59254.firebaseapp.com",
+  projectId: "mohammed-59254",
+  storageBucket: "mohammed-59254.firebasestorage.app",
+  messagingSenderId: "646290436715",
+  appId: "1:646290436715:web:e698939894149e17da372e"
+};
+
+/* ======================= DATA MODEL ======================= */
+const STORAGE_KEY = 'toseel-alabr-data-v1';
+const SECTION_LABELS = {lunch:'غداء', dinner:'عشاء', breakfast:'صبوح'};
+
+function defaultData(){
+  const wataanLunch = [
+    ['لحم مندي',13500],['لحم برم',13500],['ربع دجاج شواية سادة',2500],['ربع دجاج فحم سادة',2500],
+    ['ربع مضغوط مع الرز',4000],['نفر سلته',4000],['نص نفر سلته',2500],['لحم فحسة',13500],
+    ['عقده لحم',13500],['عقدة دجاج',3000],['نفر رز بشاور',1500],['واحد خبز دبل',1500],
+    ['سحاوق جبن',1500],['سحاوق عادي',1000],['مشكل عادي',2000]
+  ];
+  const wataanDinner = [
+    ['لحم محمس',13500],['لحم عقد',13500],['كبدة غنمي',6000],['لحم صغار (دقه)',6000],
+    ['عقد دجاج',3000],['سحاوق جبن',1500],['نفر فاصوليا سادة',2000],['نفر فاصوليا مع الجبن',2500],
+    ['نفر فاصوليا مع البيض',2500],['نفر بزاليا مع التونه',3000],['نفر بزاليا سادة',2000],
+    ['نفر بزاليا مع الجبن',2500],['نفر بزاليا مع البيض',2500],['نفر فول سادة',2000],
+    ['نفر فول مع الجبن',2500],['نفر فول مع البيض',2500],['نفر فول مع التونه',3000],
+    ['نفر بيض سادة',2000],['نفر بيض مع الجبن',2500],['نفر شكشوكة بيض',2500],
+    ['نفر بيض مع التونه',3000],['سحاوق مع الزبادي',2000]
+  ];
+  const mk = (arr,prefix)=>arr.map((x,i)=>({id:prefix+'-'+i,name:x[0],price:x[1],image:'',emoji:'🍽️'}));
+  const names = ['الوطن العربي','مطعم الشيباني','أمواج البحرين','الحرمين','التميز','الشلال','الشرعبي'];
+  const restaurants = names.map((n,i)=>({
+    id:'r'+(i+1), name:n, active:true, emoji:'🍽️',
+    sections:{lunch:[], dinner:[], breakfast:[]}
+  }));
+  restaurants[0].sections.lunch = mk(wataanLunch,'wl');
+  restaurants[0].sections.dinner = mk(wataanDinner,'wd');
+  restaurants[0].sections.breakfast = mk(wataanDinner,'wb');
+  restaurants[0].emoji='🍖';
+  // 8 empty slots
+  for(let i=8;i<=15;i++){
+    restaurants.push({id:'r'+i, name:'', active:false, emoji:'🍽️', sections:{lunch:[],dinner:[],breakfast:[]}});
+  }
+  return {
+    restaurants,
+    bankAccounts:[],
+    whatsappNumber:'967773903284',
+    adminUser:'Mohammed',
+    adminPass:'mmnn@#$123',
+    orders:[],
+    deliveryFee:1000,
+    deliveryNote:'عمولة توصيل',
+    lastCloudUpdate:0
+  };
+}
+
+let DATA = null;
+
+async function loadData(){
+  try{
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if(raw){
+      DATA = JSON.parse(raw);
+      if(!('deliveryFee' in DATA)) DATA.deliveryFee = 1000;
+      if(!('deliveryNote' in DATA)) DATA.deliveryNote = 'عمولة توصيل';
+      if(!('lastCloudUpdate' in DATA)) DATA.lastCloudUpdate = 0;
+      return;
+    }
+  }catch(e){ console.error('load failed', e); }
+  DATA = defaultData();
+  await saveData();
+}
+function saveLocalOnly(){
+  try{
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(DATA));
+  }catch(e){
+    console.error('save failed', e);
+    toast('تعذر حفظ البيانات على هذا الجهاز');
+  }
+}
+async function saveData(){
+  saveLocalOnly();
+  // الحساب/الأدمن فقط هو من يدفع التغييرات إلى النسخة السحابية المشتركة
+  // بينما بيانات الطلبات وبيانات الدخول تبقى محلية على الجهاز فقط
+  if(isAdmin){ await pushCloud(); }
+}
+
+/* ======================= CLOUD SYNC (Firebase) ======================= */
+// يتم مزامنة "بيانات الكتالوج" فقط (المطاعم/الأصناف/الأسعار/الحسابات البنكية/رقم واتساب/عمولة التوصيل)
+// عبر Firebase Firestore. بيانات الدخول (اسم المستخدم/كلمة المرور) وسجل الطلبات المحلي
+// لا تتم مزامنتها لأسباب تتعلق بالخصوصية والأمان.
+let fbApp = null, fbDb = null, fbReady = false, fbUnsub = null;
+function isFirebaseConfigured(){
+  return firebaseConfig && firebaseConfig.apiKey && !String(firebaseConfig.apiKey).includes('ضع_');
+}
+function setupFirebase(){
+  if(!isFirebaseConfigured()) return;
+  try{
+    fbApp = firebase.initializeApp(firebaseConfig);
+    fbDb = firebase.firestore();
+    fbReady = true;
+    // مستمع لحظي: أي تغيير يحفظه الأدمن ينعكس فوراً عند كل عميل مفتوح لديه التطبيق، بدون أي فعل منه
+    fbUnsub = fbDb.collection('app').doc('catalog').onSnapshot((doc)=>{
+      if(!doc.exists) return;
+      const snapshot = doc.data();
+      if(DATA.lastCloudUpdate === snapshot.updatedAt) return;
+      applyCloudSnapshot(snapshot);
+    }, (err)=>{ console.error('listener error', err); });
+  }catch(e){ console.error('firebase init failed', e); fbReady = false; }
+}
+function buildCatalogSnapshot(){
+  return {
+    restaurants: DATA.restaurants,
+    bankAccounts: DATA.bankAccounts,
+    whatsappNumber: DATA.whatsappNumber,
+    deliveryFee: DATA.deliveryFee,
+    deliveryNote: DATA.deliveryNote,
+    updatedAt: Date.now()
+  };
+}
+function applyCloudSnapshot(snapshot){
+  DATA.restaurants = snapshot.restaurants;
+  DATA.bankAccounts = snapshot.bankAccounts;
+  DATA.whatsappNumber = snapshot.whatsappNumber;
+  DATA.deliveryFee = snapshot.deliveryFee;
+  DATA.deliveryNote = snapshot.deliveryNote;
+  DATA.lastCloudUpdate = snapshot.updatedAt;
+  saveLocalOnly();
+  renderMain();
+  if(isAdmin && document.getElementById('adminOverlay').classList.contains('show')){
+    renderAdminBody();
+  }
+}
+async function pushCloud(){
+  if(!fbReady){ return; }
+  try{
+    const snapshot = buildCatalogSnapshot();
+    await fbDb.collection('app').doc('catalog').set(snapshot);
+    DATA.lastCloudUpdate = snapshot.updatedAt;
+    saveLocalOnly();
+  }catch(e){ console.error('cloud push failed', e); }
+}
+async function pullCloud(silent){
+  if(!isFirebaseConfigured()){
+    if(!silent) toast('لم يتم ربط قاعدة البيانات السحابية بعد');
+    return false;
+  }
+  if(!fbReady){
+    if(!silent) toast('تعذر الاتصال بالسحابة، تحقق من الإنترنت');
+    return false;
+  }
+  try{
+    const doc = await fbDb.collection('app').doc('catalog').get();
+    if(!doc.exists){
+      if(!silent) toast('لا يوجد تحديث سحابي بعد');
+      return false;
+    }
+    const snapshot = doc.data();
+    if(DATA.lastCloudUpdate === snapshot.updatedAt){
+      if(!silent) toast('أنت بالفعل على آخر تحديث');
+      return false;
+    }
+    applyCloudSnapshot(snapshot);
+    if(!silent) toast('تم تحديث الأسعار والأصناف والبيانات ✅');
+    return true;
+  }catch(e){
+    console.error('cloud pull failed', e);
+    if(!silent) toast('تعذر الاتصال بالتحديث، حاول مرة أخرى');
+    return false;
+  }
+}
+
+
+/* ======================= STATE ======================= */
+let currentRestId = null;
+let currentSection = 'lunch';
+let cart = []; // {restId, restName, itemId, name, price, qty}
+let isAdmin = false;
+let editingItem = {restId:null, section:null, itemId:null};
+let editingRest = null;
+let adminTab = 'restaurants';
+
+/* ======================= HELPERS ======================= */
+function money(n){ return n.toLocaleString('ar') + ' ر.ي'; }
+function toast(msg){
+  const t = document.getElementById('toast');
+  t.textContent = msg; t.classList.add('show');
+  setTimeout(()=>t.classList.remove('show'), 1800);
+}
+function openOverlay(id){ document.getElementById(id).classList.add('show'); }
+function closeOverlay(id){ document.getElementById(id).classList.remove('show'); }
+document.querySelectorAll('[data-close]').forEach(b=>{
+  b.addEventListener('click', ()=>closeOverlay(b.dataset.close));
+});
+document.querySelectorAll('.overlay').forEach(o=>{
+  o.addEventListener('click', (e)=>{ if(e.target===o) o.classList.remove('show'); });
+});
+
+/* ======================= CUSTOMER VIEW ======================= */
+function renderMain(){
+  if(currentRestId){
+    renderRestaurantDetail();
+  }else{
+    renderRestaurantGrid();
+  }
+}
+
+function renderRestaurantGrid(){
+  const main = document.getElementById('mainArea');
+  const visible = DATA.restaurants.filter(r=>r.active && r.name);
+  main.innerHTML = `
+    <div class="section-title"><h2>المطاعم</h2><div class="rule"></div></div>
+    <div class="grid" id="rGrid"></div>
+  `;
+  const grid = document.getElementById('rGrid');
+  if(visible.length===0){
+    grid.innerHTML = `<div class="empty-note">لا توجد مطاعم متاحة حالياً</div>`;
+    return;
+  }
+  visible.forEach(r=>{
+    const card = document.createElement('div');
+    card.className = 'r-card';
+    card.innerHTML = `
+      <div class="arch-top">${r.emoji||'🍽️'}</div>
+      <button class="enter"><span class="rname">${r.name}</span><span class="rstate">غداء · عشاء · صبوح</span></button>
+    `;
+    card.querySelector('.enter').addEventListener('click', ()=>{
+      currentRestId = r.id; currentSection='lunch'; renderMain();
+    });
+    grid.appendChild(card);
+  });
+}
+
+function renderRestaurantDetail(){
+  const r = DATA.restaurants.find(x=>x.id===currentRestId);
+  const main = document.getElementById('mainArea');
+  main.innerHTML = `
+    <div class="detail-header">
+      <button class="back-btn" id="backBtn">← رجوع</button>
+      <h2 style="color:var(--gold-soft); font-size:19px;">${r.emoji} ${r.name}</h2>
+    </div>
+    <div class="tabs" id="tabs">
+      ${Object.keys(SECTION_LABELS).map(s=>`<button class="tab ${s===currentSection?'active':''}" data-sec="${s}">${SECTION_LABELS[s]}</button>`).join('')}
+    </div>
+    <div id="itemsList"></div>
+  `;
+  document.getElementById('backBtn').addEventListener('click', ()=>{ currentRestId=null; renderMain(); });
+  document.querySelectorAll('#tabs .tab').forEach(t=>{
+    t.addEventListener('click', ()=>{ currentSection=t.dataset.sec; renderMain(); });
+  });
+  const list = document.getElementById('itemsList');
+  const items = r.sections[currentSection] || [];
+  if(items.length===0){
+    list.innerHTML = `<div class="empty-note">لا توجد أصناف في هذا القسم بعد</div>`;
+    return;
+  }
+  list.innerHTML = '';
+  items.forEach(it=>{
+    const row = document.createElement('div');
+    row.className = 'item';
+    row.innerHTML = `
+      <div class="item-icon">${it.image ? `<img src="${it.image}">` : (it.emoji||'🍽️')}</div>
+      <div class="item-info"><span class="iname">${it.name}</span><span class="iprice">${money(it.price)}</span></div>
+      <button class="item-add">+</button>
+    `;
+    row.querySelector('.item-add').addEventListener('click', ()=>{
+      addToCart(r, it);
+    });
+    list.appendChild(row);
+  });
+}
+
+function addToCart(r, it){
+  const existing = cart.find(c=>c.restId===r.id && c.itemId===it.id);
+  if(existing){ existing.qty++; }
+  else{ cart.push({restId:r.id, restName:r.name, itemId:it.id, name:it.name, price:it.price, qty:1}); }
+  updateCartBadge();
+  toast('أُضيف إلى السلة');
+}
+function updateCartBadge(){
+  const count = cart.reduce((s,c)=>s+c.qty,0);
+  document.getElementById('cartCount').textContent = count;
+}
+
+/* ======================= CART ======================= */
+function renderCart(){
+  const wrap = document.getElementById('cartLines');
+  if(cart.length===0){
+    wrap.innerHTML = `<div class="empty-note">سلتك فارغة</div>`;
+  }else{
+    wrap.innerHTML = '';
+    // group by restaurant
+    const byRest = {};
+    cart.forEach(c=>{ (byRest[c.restName]=byRest[c.restName]||[]).push(c); });
+    Object.keys(byRest).forEach(rn=>{
+      const h = document.createElement('div');
+      h.style.cssText='font-weight:800;color:var(--gold-soft);margin:10px 0 4px;font-size:13.5px;';
+      h.textContent = rn;
+      wrap.appendChild(h);
+      byRest[rn].forEach(c=>{
+        const line = document.createElement('div');
+        line.className='cart-line';
+        line.innerHTML = `
+          <div class="cname">${c.name}<br><span class="cprice">${money(c.price)}</span></div>
+          <div class="qty-ctrl">
+            <button data-act="dec">-</button>
+            <span>${c.qty}</span>
+            <button data-act="inc">+</button>
+          </div>
+        `;
+        line.querySelector('[data-act="inc"]').addEventListener('click', ()=>{ c.qty++; renderCart(); updateCartBadge(); });
+        line.querySelector('[data-act="dec"]').addEventListener('click', ()=>{
+          c.qty--; if(c.qty<=0) cart = cart.filter(x=>x!==c);
+          renderCart(); updateCartBadge();
+        });
+        wrap.appendChild(line);
+      });
+    });
+  }
+  const subtotal = cart.reduce((s,c)=>s+c.price*c.qty,0);
+  const fee = Number(DATA.deliveryFee)||0;
+  document.getElementById('cartTotal').textContent = money(subtotal+fee);
+}
+
+function renderCartExtras(){
+  // Bank payment info — shown to the customer so they can pay before sending
+  const bankWrap = document.getElementById('cartBankInfo');
+  if(DATA.bankAccounts && DATA.bankAccounts.length>0){
+    bankWrap.innerHTML = `
+      <div class="mini-card" style="border-color:var(--gold);">
+        <div style="font-weight:800; color:var(--gold-soft); margin-bottom:8px; font-size:13.5px;">للسداد قبل إرسال الطلب، حوّل إلى أحد الحسابات التالية:</div>
+        ${DATA.bankAccounts.map(b=>`
+          <div style="margin-bottom:8px; font-size:13px; line-height:1.9;">
+            <b>${b.bank||'-'}</b> — رقم الحساب: <b style="color:var(--gold-soft);">${b.account||'-'}</b>${b.holder?` — باسم: ${b.holder}`:''}
+          </div>
+        `).join('')}
+      </div>
+    `;
+  }else{
+    bankWrap.innerHTML = '';
+  }
+  // Fixed, customer-non-editable delivery fee note
+  const fee = Number(DATA.deliveryFee)||0;
+  document.getElementById('cartFeeText').textContent = `- ${money(fee)} ${DATA.deliveryNote||'عمولة توصيل'}`;
+
+  // WhatsApp destination note, shown under the location field
+  const waNote = document.getElementById('cartWaNote');
+  waNote.textContent = DATA.whatsappNumber
+    ? `📲 سيتم إرسال طلبك عبر واتساب إلى: ${DATA.whatsappNumber}`
+    : '';
+}
+
+document.getElementById('cartFab').addEventListener('click', ()=>{ renderCart(); renderCartExtras(); openOverlay('cartOverlay'); });
+
+document.getElementById('useMyLocationBtn').addEventListener('click', ()=>{
+  if(!navigator.geolocation){ toast('المتصفح لا يدعم تحديد الموقع'); return; }
+  toast('جارِ تحديد موقعك...');
+  navigator.geolocation.getCurrentPosition((pos)=>{
+    const lat = pos.coords.latitude.toFixed(6), lng = pos.coords.longitude.toFixed(6);
+    document.getElementById('cartLocation').value = `https://www.google.com/maps?q=${lat},${lng}`;
+    toast('تم تحديد موقعك');
+  }, ()=>{ toast('تعذر تحديد الموقع، فضلاً اكتبه يدوياً'); }, {timeout:8000});
+});
+
+document.getElementById('sendOrderBtn').addEventListener('click', async ()=>{
+  if(cart.length===0){ toast('السلة فارغة'); return; }
+  if(!DATA.whatsappNumber){
+    toast('لم يتم إعداد رقم واتساب بعد، تواصل مع الإدارة');
+    return;
+  }
+  const locationVal = document.getElementById('cartLocation').value.trim();
+  const notesVal = document.getElementById('cartNotes').value.trim();
+  if(!locationVal){ toast('فضلاً أدخل موقعك قبل الإرسال'); return; }
+
+  const subtotal = cart.reduce((s,c)=>s+c.price*c.qty,0);
+  const fee = Number(DATA.deliveryFee)||0;
+  const total = subtotal + fee;
+  const locationText = `الموقع: ${locationVal}`;
+
+  let msg = `طلب جديد من تطبيق توصيل العبر\n\n`;
+  const byRest = {};
+  cart.forEach(c=>{ (byRest[c.restName]=byRest[c.restName]||[]).push(c); });
+  Object.keys(byRest).forEach(rn=>{
+    msg += `مطعم: ${rn}\n`;
+    byRest[rn].forEach(c=>{ msg += `- ${c.name} × ${c.qty} = ${c.price*c.qty} ر.ي\n`; });
+    msg += `\n`;
+  });
+  msg += `المجموع الفرعي: ${subtotal} ر.ي\n`;
+  msg += `${DATA.deliveryNote||'عمولة توصيل'}: ${fee} ر.ي\n`;
+  msg += `الإجمالي الكلي: ${total} ر.ي\n`;
+  msg += `${locationText}\n`;
+  if(notesVal) msg += `ملاحظات العميل: ${notesVal}`;
+
+  // save order log
+  DATA.orders.unshift({
+    time:new Date().toLocaleString('ar'),
+    items:cart.map(c=>({name:c.name, qty:c.qty, price:c.price, rest:c.restName})),
+    subtotal, fee, total, location:locationText, notes:notesVal
+  });
+  await saveData();
+
+  const url = `https://wa.me/${DATA.whatsappNumber}?text=${encodeURIComponent(msg)}`;
+  window.open(url, '_blank');
+  cart = [];
+  updateCartBadge();
+  renderCart();
+  document.getElementById('cartLocation').value='';
+  document.getElementById('cartNotes').value='';
+  closeOverlay('cartOverlay');
+  toast('تم إرسال الطلب عبر واتساب');
+});
+
+document.getElementById('refreshFab').addEventListener('click', async ()=>{
+  toast('جارِ التحديث...');
+  await pullCloud(false);
+});
+
+document.getElementById('supportFab').addEventListener('click', ()=>{
+  if(!DATA.whatsappNumber){ toast('لم يتم إعداد رقم واتساب بعد'); return; }
+  const url = `https://wa.me/${DATA.whatsappNumber}?text=${encodeURIComponent('مرحباً، أحتاج مساعدة بخصوص طلبي في تطبيق توصيل العبر')}`;
+  window.open(url,'_blank');
+});
+
+/* ======================= ADMIN: LOGIN ======================= */
+document.getElementById('adminLinkBtn').addEventListener('click', ()=>{ openOverlay('loginOverlay'); });
+document.getElementById('loginSubmit').addEventListener('click', ()=>{
+  const u = document.getElementById('loginUser').value.trim();
+  const p = document.getElementById('loginPass').value.trim();
+  if(u===DATA.adminUser && p===DATA.adminPass){
+    isAdmin = true;
+    closeOverlay('loginOverlay');
+    document.getElementById('loginUser').value='';
+    document.getElementById('loginPass').value='';
+    openAdmin();
+  }else{
+    toast('بيانات الدخول غير صحيحة');
+  }
+});
+
+/* ======================= ADMIN PANEL ======================= */
+function openAdmin(){
+  adminTab='restaurants';
+  document.querySelectorAll('.atab').forEach(b=>b.classList.toggle('active', b.dataset.atab===adminTab));
+  renderAdminBody();
+  openOverlay('adminOverlay');
+}
+document.querySelectorAll('.atab').forEach(b=>{
+  b.addEventListener('click', ()=>{
+    adminTab = b.dataset.atab;
+    document.querySelectorAll('.atab').forEach(x=>x.classList.toggle('active', x===b));
+    renderAdminBody();
+  });
+});
+
+function renderAdminBody(){
+  const body = document.getElementById('adminBody');
+  if(adminTab==='restaurants') return renderAdminRestaurants(body);
+  if(adminTab==='settings') return renderAdminSettings(body);
+  if(adminTab==='banks') return renderAdminBanks(body);
+  if(adminTab==='orders') return renderAdminOrders(body);
+  if(adminTab==='security') return renderAdminSecurity(body);
+}
+
+function renderAdminRestaurants(body){
+  body.innerHTML = '';
+  DATA.restaurants.forEach(r=>{
+    const card = document.createElement('div');
+    card.className = 'mini-card';
+    if(r.name){
+      card.innerHTML = `
+        <div class="row">
+          <div><b>${r.emoji} ${r.name}</b> <span class="pill ${r.active?'on':''}">${r.active?'نشط':'موقوف'}</span></div>
+          <div style="display:flex; gap:6px;">
+            <button class="secondary-btn" style="width:auto; padding:6px 10px;" data-act="edit">تعديل</button>
+            <button class="secondary-btn" style="width:auto; padding:6px 10px;" data-act="toggle">${r.active?'إيقاف':'تفعيل'}</button>
+            <button class="danger-btn" data-act="del">حذف</button>
+          </div>
+        </div>
+        <hr class="sep" style="margin:10px 0;">
+        <div style="display:flex; gap:8px; flex-wrap:wrap;">
+          ${Object.keys(SECTION_LABELS).map(s=>`<button class="secondary-btn" style="width:auto; padding:6px 12px;" data-sec="${s}">${SECTION_LABELS[s]} (${r.sections[s].length})</button>`).join('')}
+        </div>
+      `;
+      card.querySelector('[data-act="edit"]').addEventListener('click', ()=>openRestForm(r));
+      card.querySelector('[data-act="toggle"]').addEventListener('click', async ()=>{ r.active=!r.active; await saveData(); renderAdminRestaurants(body); });
+      card.querySelector('[data-act="del"]').addEventListener('click', async ()=>{
+        if(confirm(`هل تريد حذف مطعم "${r.name}"؟`)){
+          r.name=''; r.active=false; r.emoji='🍽️';
+          r.sections={lunch:[],dinner:[],breakfast:[]};
+          await saveData(); renderAdminRestaurants(body);
+        }
+      });
+      card.querySelectorAll('[data-sec]').forEach(btn=>{
+        btn.addEventListener('click', ()=>openSectionManager(r, btn.dataset.sec));
+      });
+    }else{
+      card.innerHTML = `
+        <div class="row">
+          <span class="note">فتحة فارغة (${r.id})</span>
+          <button class="secondary-btn" style="width:auto; padding:6px 12px;" data-act="add">+ إضافة مطعم</button>
+        </div>
+      `;
+      card.querySelector('[data-act="add"]').addEventListener('click', ()=>openRestForm(r));
+    }
+    body.appendChild(card);
+  });
+}
+
+function openRestForm(r){
+  editingRest = r.id;
+  document.getElementById('restFormTitle').textContent = r.name ? 'تعديل مطعم' : 'إضافة مطعم';
+  document.getElementById('restName').value = r.name || '';
+  document.getElementById('restEmoji').value = r.emoji || '🍽️';
+  openOverlay('restOverlay');
+}
+document.getElementById('restSaveBtn').addEventListener('click', async ()=>{
+  const r = DATA.restaurants.find(x=>x.id===editingRest);
+  const name = document.getElementById('restName').value.trim();
+  if(!name){ toast('أدخل اسم المطعم'); return; }
+  r.name = name;
+  r.emoji = document.getElementById('restEmoji').value.trim() || '🍽️';
+  r.active = true;
+  await saveData();
+  closeOverlay('restOverlay');
+  renderAdminBody();
+  toast('تم الحفظ');
+});
+
+let sectionCtx = {restId:null, section:null};
+function openSectionManager(r, section){
+  sectionCtx = {restId:r.id, section};
+  const body = document.getElementById('adminBody');
+  body.innerHTML = `
+    <button class="back-btn" id="secBack">← رجوع للمطاعم</button>
+    <div class="section-title" style="margin-top:14px;"><h2>${r.name} — ${SECTION_LABELS[section]}</h2><div class="rule"></div></div>
+    <button class="primary-btn" id="addItemBtn" style="margin-bottom:14px;">+ إضافة صنف</button>
+    <div id="secItemsList"></div>
+  `;
+  document.getElementById('secBack').addEventListener('click', renderAdminBody);
+  document.getElementById('addItemBtn').addEventListener('click', ()=>openItemForm(null));
+  renderSecItems();
+
+  function renderSecItems(){
+    const list = document.getElementById('secItemsList');
+    const items = r.sections[section];
+    if(items.length===0){ list.innerHTML = `<div class="empty-note">لا توجد أصناف بعد</div>`; return; }
+    list.innerHTML='';
+    items.forEach(it=>{
+      const row = document.createElement('div');
+      row.className='mini-card';
+      row.innerHTML = `
+        <div class="row">
+          <div>${it.image?`<img src="${it.image}" style="width:30px;height:30px;border-radius:6px;object-fit:cover;vertical-align:middle;">`:it.emoji} <b>${it.name}</b> — <span class="pill on">${it.price} ر.ي</span></div>
+          <div style="display:flex; gap:6px;">
+            <button class="secondary-btn" style="width:auto; padding:6px 10px;" data-act="edit">تعديل</button>
+            <button class="danger-btn" data-act="del">حذف</button>
+          </div>
+        </div>
+      `;
+      row.querySelector('[data-act="edit"]').addEventListener('click', ()=>openItemForm(it));
+      row.querySelector('[data-act="del"]').addEventListener('click', async ()=>{
+        if(confirm('حذف هذا الصنف؟')){
+          r.sections[section] = r.sections[section].filter(x=>x!==it);
+          await saveData(); renderSecItems();
+        }
+      });
+      list.appendChild(row);
+    });
+  }
+  openSectionManager._refresh = renderSecItems;
+}
+
+function openItemForm(it){
+  editingItem = {...sectionCtx, item: it};
+  document.getElementById('itemFormTitle').textContent = it ? 'تعديل صنف' : 'إضافة صنف';
+  document.getElementById('itemName').value = it ? it.name : '';
+  document.getElementById('itemPrice').value = it ? it.price : '';
+  document.getElementById('itemImage').value = it ? it.image : '';
+  document.getElementById('itemEmoji').value = it ? it.emoji : '🍽️';
+  openOverlay('itemOverlay');
+}
+document.getElementById('itemSaveBtn').addEventListener('click', async ()=>{
+  const name = document.getElementById('itemName').value.trim();
+  const price = parseFloat(document.getElementById('itemPrice').value);
+  if(!name || isNaN(price)){ toast('أدخل الاسم والسعر بشكل صحيح'); return; }
+  const image = document.getElementById('itemImage').value.trim();
+  const emoji = document.getElementById('itemEmoji').value.trim() || '🍽️';
+  const r = DATA.restaurants.find(x=>x.id===editingItem.restId);
+  const section = editingItem.section;
+  if(editingItem.item){
+    Object.assign(editingItem.item, {name, price, image, emoji});
+  }else{
+    r.sections[section].push({id:'i'+Date.now(), name, price, image, emoji});
+  }
+  await saveData();
+  closeOverlay('itemOverlay');
+  toast('تم حفظ الصنف');
+  if(openSectionManager._refresh) openSectionManager._refresh();
+});
+
+function renderAdminSettings(body){
+  body.innerHTML = `
+    <label>رقم واتساب الطلبات وخدمة العملاء (بصيغة دولية بدون + مثال: 9677xxxxxxxx)</label>
+    <input type="text" id="waNumber" value="${DATA.whatsappNumber||''}">
+    <button class="primary-btn" style="margin-top:14px;" id="saveWa">حفظ الرقم</button>
+    <p class="note" style="margin-top:10px;">هذا الرقم يُستخدم لاستقبال طلبات العملاء ورسائل خدمة العملاء عبر واتساب.</p>
+    <hr class="sep">
+    <label>عمولة التوصيل (ر.ي)</label>
+    <input type="number" id="deliveryFee" value="${DATA.deliveryFee}">
+    <label>نص العمولة كما يظهر للعميل</label>
+    <input type="text" id="deliveryNote" value="${DATA.deliveryNote||'عمولة توصيل'}">
+    <button class="primary-btn" style="margin-top:14px;" id="saveFee">حفظ العمولة</button>
+    <p class="note" style="margin-top:10px;">هذه العمولة تظهر في سلة العميل كخانة ثابتة لا يمكنه حذفها أو تعديلها، ويمكنك أنت فقط تغيير قيمتها من هنا.</p>
+    <hr class="sep">
+    <label>رابط التطبيق للمشاركة (واتساب / حالة)</label>
+    <div class="field-row">
+      <div><input type="text" id="appShareLink" readonly></div>
+    </div>
+    <button class="secondary-btn" id="copyAppLink">📋 نسخ الرابط</button>
+    <div style="text-align:center; margin-top:14px;">
+      <img id="appQrImg" alt="QR Code" style="width:170px; height:170px; border-radius:12px; border:1px solid var(--line); background:#fff; padding:8px;">
+    </div>
+    <p class="note" style="margin-top:10px;">شارك هذا الرابط أو الباركود مع عملائك (مثلاً في حالة الواتساب) ليصلوا مباشرة إلى التطبيق.</p>
+    <hr class="sep">
+    <label>مزامنة سحابية (Firebase)</label>
+    <p class="note">أي تعديل تحفظه من هذه اللوحة (أسعار، أصناف، حسابات بنكية، رقم واتساب) يصل تلقائياً وفورياً لكل عميل فاتح التطبيق، دون أي فعل منه. زر "🔄 تحديث" في الصفحة الرئيسية اختياري فقط للتأكد الفوري.</p>
+    <p class="note" id="fbStatusNote" style="margin-top:6px;"></p>
+    <p class="note" id="lastSyncNote" style="margin-top:6px; color:var(--gold-soft);"></p>
+    <button class="secondary-btn" id="forceSyncBtn" style="margin-top:8px;">⬆️ رفع التحديثات الآن للسحابة</button>
+  `;
+  const shareLink = window.location.href;
+  document.getElementById('appShareLink').value = shareLink;
+  document.getElementById('appQrImg').src = `https://api.qrserver.com/v1/create-qr-code/?size=300x300&data=${encodeURIComponent(shareLink)}`;
+  document.getElementById('copyAppLink').addEventListener('click', async ()=>{
+    try{
+      await navigator.clipboard.writeText(shareLink);
+      toast('تم نسخ الرابط');
+    }catch(e){
+      toast('تعذر النسخ، انسخه يدوياً من الخانة');
+    }
+  });
+  const fbStatusNote = document.getElementById('fbStatusNote');
+  fbStatusNote.textContent = fbReady
+    ? '🟢 متصل بقاعدة البيانات السحابية'
+    : (isFirebaseConfigured() ? '🔴 تعذر الاتصال بالسحابة (تحقق من الإنترنت)' : '⚪ لم يتم ربط قاعدة البيانات السحابية بعد');
+  const lastSyncNote = document.getElementById('lastSyncNote');
+  lastSyncNote.textContent = DATA.lastCloudUpdate
+    ? `آخر مزامنة سحابية: ${new Date(DATA.lastCloudUpdate).toLocaleString('ar')}`
+    : 'لم تتم أي مزامنة سحابية بعد';
+  document.getElementById('forceSyncBtn').addEventListener('click', async ()=>{
+    if(!fbReady){ toast('لم يتم ربط قاعدة البيانات السحابية بعد'); return; }
+    toast('جارِ الرفع...');
+    await pushCloud();
+    lastSyncNote.textContent = DATA.lastCloudUpdate
+      ? `آخر مزامنة سحابية: ${new Date(DATA.lastCloudUpdate).toLocaleString('ar')}`
+      : 'لم تتم أي مزامنة سحابية بعد';
+    toast('تم رفع أحدث نسخة للسحابة ✅');
+  });
+  document.getElementById('saveWa').addEventListener('click', async ()=>{
+    DATA.whatsappNumber = document.getElementById('waNumber').value.trim();
+    await saveData();
+    toast('تم الحفظ');
+  });
+  document.getElementById('saveFee').addEventListener('click', async ()=>{
+    const fee = parseFloat(document.getElementById('deliveryFee').value);
+    DATA.deliveryFee = isNaN(fee) ? 0 : fee;
+    DATA.deliveryNote = document.getElementById('deliveryNote').value.trim() || 'عمولة توصيل';
+    await saveData();
+    toast('تم حفظ العمولة');
+  });
+}
+
+function renderAdminBanks(body){
+  body.innerHTML = `<div id="banksList"></div><button class="primary-btn" id="addBankBtn">+ إضافة حساب بنكي</button><p class="note" style="margin-top:8px;">الحد الأقصى 5 حسابات.</p>`;
+  const list = document.getElementById('banksList');
+  function render(){
+    list.innerHTML='';
+    DATA.bankAccounts.forEach((b,idx)=>{
+      const card = document.createElement('div');
+      card.className='mini-card';
+      card.innerHTML = `
+        <label>اسم البنك</label><input type="text" data-f="bank" value="${b.bank||''}">
+        <label>رقم الحساب</label><input type="text" data-f="account" value="${b.account||''}">
+        <label>اسم صاحب الحساب (اختياري)</label><input type="text" data-f="holder" value="${b.holder||''}">
+        <button class="danger-btn" style="margin-top:10px;" data-act="del">حذف الحساب</button>
+      `;
+      card.querySelectorAll('input').forEach(inp=>{
+        inp.addEventListener('input', async ()=>{ b[inp.dataset.f]=inp.value; await saveData(); });
+      });
+      card.querySelector('[data-act="del"]').addEventListener('click', async ()=>{
+        DATA.bankAccounts.splice(idx,1); await saveData(); render();
+      });
+      list.appendChild(card);
+    });
+    document.getElementById('addBankBtn').style.display = DATA.bankAccounts.length>=5 ? 'none':'block';
+  }
+  document.getElementById('addBankBtn').addEventListener('click', async ()=>{
+    if(DATA.bankAccounts.length>=5){ toast('الحد الأقصى 5 حسابات'); return; }
+    DATA.bankAccounts.push({bank:'',account:'',holder:''});
+    await saveData(); render();
+  });
+  render();
+}
+
+function renderAdminOrders(body){
+  if(DATA.orders.length===0){ body.innerHTML = `<div class="empty-note">لا توجد طلبات بعد</div>`; return; }
+  body.innerHTML = '';
+  DATA.orders.forEach(o=>{
+    const card = document.createElement('div');
+    card.className='order-log';
+    card.innerHTML = `
+      <b style="color:var(--gold-soft);">${money(o.total)}</b>${o.fee?` <span class="note">(شامل عمولة ${o.fee} ر.ي)</span>`:''}
+      <div>${o.items.map(i=>`${i.rest}: ${i.name} × ${i.qty}`).join('<br>')}</div>
+      ${o.notes?`<div class="meta">ملاحظات: ${o.notes}</div>`:''}
+      <div class="meta">${o.time} — ${o.location}</div>
+    `;
+    body.appendChild(card);
+  });
+}
+
+function renderAdminSecurity(body){
+  body.innerHTML = `
+    <label>اسم المستخدم</label><input type="text" id="secUser" value="${DATA.adminUser}">
+    <label>كلمة المرور الجديدة</label><input type="password" id="secPass" value="${DATA.adminPass}">
+    <button class="primary-btn" style="margin-top:14px;" id="secSave">حفظ بيانات الدخول</button>
+    <p class="note" style="margin-top:12px;">تنبيه: هذه حماية أساسية على مستوى الواجهة فقط، وليست نظام مصادقة آمناً بالكامل — لا تستخدم كلمة مرور حساسة تستخدمها في مكان آخر.</p>
+  `;
+  document.getElementById('secSave').addEventListener('click', async ()=>{
+    DATA.adminUser = document.getElementById('secUser').value.trim() || 'admin';
+    DATA.adminPass = document.getElementById('secPass').value.trim() || 'admin123';
+    await saveData();
+    toast('تم تحديث بيانات الدخول');
+  });
+}
+
+/* ======================= PWA: تثبيت التطبيق على الشاشة الرئيسية ======================= */
+let deferredInstallPrompt = null;
+window.addEventListener('beforeinstallprompt', (e)=>{
+  e.preventDefault();
+  deferredInstallPrompt = e;
+  const btn = document.getElementById('androidInstallBtn');
+  if(btn) btn.style.display = 'block';
+});
+function setupPwaManifest(){
+  try{
+    const canvas = document.createElement('canvas');
+    canvas.width = 512; canvas.height = 512;
+    const ctx = canvas.getContext('2d');
+    const grad = ctx.createLinearGradient(0,0,512,512);
+    grad.addColorStop(0,'#D4A64A'); grad.addColorStop(1,'#B5432E');
+    ctx.fillStyle = grad; ctx.fillRect(0,0,512,512);
+    ctx.font = '280px sans-serif';
+    ctx.textAlign='center'; ctx.textBaseline='middle';
+    ctx.fillText('🍽️', 256, 280);
+    const iconUrl = canvas.toDataURL('image/png');
+    document.getElementById('appleIcon').setAttribute('href', iconUrl);
+    const manifest = {
+      name:'توصيل العبر', short_name:'توصيل العبر',
+      start_url: window.location.href, scope: window.location.href,
+      display:'standalone', background_color:'#1B120C', theme_color:'#1B120C',
+      icons:[
+        {src:iconUrl, sizes:'192x192', type:'image/png'},
+        {src:iconUrl, sizes:'512x512', type:'image/png'}
+      ]
+    };
+    const manifestUrl = 'data:application/manifest+json,' + encodeURIComponent(JSON.stringify(manifest));
+    document.getElementById('pwaManifest').setAttribute('href', manifestUrl);
+  }catch(e){ console.error('pwa setup failed', e); }
+}
+document.getElementById('installLinkBtn').addEventListener('click', ()=>{ openOverlay('installOverlay'); });
+document.getElementById('androidInstallBtn').addEventListener('click', async ()=>{
+  if(!deferredInstallPrompt){ toast('اتبع الخطوات أعلاه لتثبيت التطبيق يدوياً'); return; }
+  deferredInstallPrompt.prompt();
+  await deferredInstallPrompt.userChoice;
+  deferredInstallPrompt = null;
+  closeOverlay('installOverlay');
+});
+
+/* ======================= INIT ======================= */
+(async function init(){
+  setupPwaManifest();
+  setupFirebase();
+  await loadData();
+  renderMain();
+  updateCartBadge();
+  // محاولة أولى لجلب آخر تحديث سحابي عند فتح التطبيق (تحسباً لو المستمع اللحظي تأخر)
+  await pullCloud(true);
+})();
+</script>
+</body>
+</html>
