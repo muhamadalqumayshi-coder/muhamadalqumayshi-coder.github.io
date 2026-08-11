@@ -1,0 +1,1041 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>سجل الحضور بالتعرف على الوجه</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;900&family=IBM+Plex+Mono:wght@500;600&display=swap" rel="stylesheet">
+<script defer src="https://cdn.jsdelivr.net/npm/face-api.js@0.22.2/dist/face-api.min.js"></script>
+<style>
+  :root{
+    --ink:#1b2430;
+    --paper:#eef1f0;
+    --card:#ffffff;
+    --line:#dde3e0;
+    --brand:#2f6f5e;
+    --brand-dark:#20493e;
+    --brand-light:#e4efec;
+    --amber:#b8863a;
+    --amber-light:#faf1e2;
+    --red:#a3423a;
+    --red-light:#f8e9e7;
+    --muted:#6b7680;
+    --radius:14px;
+  }
+  *{box-sizing:border-box;}
+  body{
+    margin:0;
+    font-family:'Tajawal', sans-serif;
+    background:var(--paper);
+    color:var(--ink);
+    min-height:100vh;
+    padding-bottom:40px;
+  }
+  .mono{ font-family:'IBM Plex Mono', monospace; }
+
+  header{
+    background:var(--brand-dark);
+    color:#f4f7f5;
+    padding:22px 20px 60px;
+    position:relative;
+    overflow:hidden;
+  }
+  header::after{
+    content:"";
+    position:absolute;
+    inset:0;
+    background:
+      radial-gradient(circle at 15% 20%, rgba(255,255,255,.06), transparent 40%),
+      radial-gradient(circle at 85% 80%, rgba(255,255,255,.05), transparent 45%);
+    pointer-events:none;
+  }
+  .header-inner{ position:relative; z-index:1; max-width:760px; margin:0 auto; }
+  .eyebrow{ font-family:'IBM Plex Mono', monospace; font-size:12px; letter-spacing:.12em; color:#9fc3b6; text-transform:uppercase; }
+  h1{ margin:6px 0 4px; font-size:24px; font-weight:900; }
+  .sub{ color:#c7d9d1; font-size:13.5px; }
+  .clock-strip{ display:flex; justify-content:space-between; align-items:baseline; margin-top:18px; padding-top:14px; border-top:1px solid rgba(255,255,255,.15); }
+  .clock-strip .time{ font-family:'IBM Plex Mono',monospace; font-size:22px; font-weight:600; }
+  .clock-strip .date{ font-size:13px; color:#c7d9d1; }
+
+  main{ max-width:760px; margin:-38px auto 0; padding:0 16px; position:relative; z-index:2; }
+
+  .tabs{ display:flex; background:var(--card); border-radius:var(--radius); box-shadow:0 10px 30px -18px rgba(20,40,32,.35); padding:6px; gap:4px; margin-bottom:18px; }
+  .tab-btn{ flex:1; border:none; background:transparent; padding:11px 4px; font-family:'Tajawal',sans-serif; font-size:13px; font-weight:700; color:var(--muted); border-radius:10px; cursor:pointer; transition:.15s; }
+  .tab-btn.active{ background:var(--brand); color:#fff; }
+
+  .panel{ display:none; }
+  .panel.active{ display:block; animation:fade .2s ease; }
+  @keyframes fade{ from{opacity:0; transform:translateY(4px);} to{opacity:1; transform:translateY(0);} }
+
+  .card{ background:var(--card); border:1px solid var(--line); border-radius:var(--radius); padding:18px; margin-bottom:16px; }
+  .card h2{ margin:0 0 4px; font-size:16px; font-weight:900; }
+  .card .hint{ font-size:12.5px; color:var(--muted); margin-bottom:14px; }
+
+  .field{ margin-bottom:12px; }
+  .field label{ display:block; font-size:13px; font-weight:700; margin-bottom:6px; }
+  .field input, .field select{ width:100%; padding:11px 12px; border:1.5px solid var(--line); border-radius:10px; font-family:'Tajawal',sans-serif; font-size:15px; background:#fbfbfa; color:var(--ink); }
+  .field input:focus, .field select:focus{ outline:none; border-color:var(--brand); background:#fff; }
+  .row2{ display:grid; grid-template-columns:1fr 1fr; gap:10px; }
+
+  .btn{ display:inline-block; border:none; border-radius:10px; padding:12px 18px; font-family:'Tajawal',sans-serif; font-size:14.5px; font-weight:700; cursor:pointer; transition:.15s; }
+  .btn-primary{ background:var(--brand); color:#fff; width:100%; }
+  .btn-primary:active{ background:var(--brand-dark); }
+  .btn-ghost{ background:var(--brand-light); color:var(--brand-dark); }
+  .btn-danger{ background:var(--red-light); color:var(--red); }
+  .btn-amber{ background:var(--amber-light); color:var(--amber); }
+  .btn-sm{ padding:8px 12px; font-size:12.5px; border-radius:8px; }
+  .btn-block{ width:100%; margin-top:8px; }
+  .btn:disabled{ opacity:.45; cursor:not-allowed; }
+
+  /* منطقة الكاميرا */
+  .cam-wrap{ position:relative; border-radius:12px; overflow:hidden; background:#0d1512; aspect-ratio:4/3; margin-bottom:10px; display:flex; align-items:center; justify-content:center; }
+  .cam-wrap video{ width:100%; height:100%; object-fit:cover; transform:scaleX(-1); }
+  .cam-placeholder{ color:#7c9089; font-size:13px; text-align:center; padding:20px; }
+  .cam-status{ position:absolute; bottom:10px; right:10px; left:10px; background:rgba(13,21,18,.72); color:#fff; font-size:12.5px; padding:8px 12px; border-radius:8px; text-align:center; font-weight:700; backdrop-filter:blur(2px); }
+  .cam-status.ok{ background:rgba(47,111,94,.88); }
+  .cam-status.warn{ background:rgba(163,66,58,.88); }
+  .cam-controls{ display:flex; gap:8px; }
+  .cam-controls .btn{ flex:1; }
+  .face-check{ display:flex; align-items:center; gap:8px; background:var(--brand-light); color:var(--brand-dark); border-radius:10px; padding:10px 12px; font-size:13px; font-weight:700; margin-bottom:10px; }
+  .face-check.pending{ background:#f1efe9; color:var(--muted); }
+
+  .worker-item{ display:flex; justify-content:space-between; align-items:center; gap:10px; padding:12px 4px; border-bottom:1px solid var(--line); }
+  .worker-item:last-child{ border-bottom:none; }
+  .worker-left{ display:flex; align-items:center; gap:10px; min-width:0; }
+  .worker-avatar{ width:44px; height:44px; border-radius:50%; object-fit:cover; flex-shrink:0; background:var(--brand-light); border:2px solid var(--line); }
+  .worker-avatar.no-photo{ display:flex; align-items:center; justify-content:center; font-weight:900; color:var(--brand-dark); font-size:16px; }
+  .worker-name{ font-weight:700; font-size:14.5px; }
+  .worker-salary{ font-size:11.5px; color:var(--muted); font-family:'IBM Plex Mono',monospace; }
+  .status-pill{ display:inline-block; font-size:11px; padding:3px 9px; border-radius:999px; margin-top:4px; font-weight:700; }
+  .status-none{ background:#eee; color:#888; }
+  .status-ok{ background:var(--brand-light); color:var(--brand-dark); }
+  .status-late{ background:var(--red-light); color:var(--red); }
+  .status-noface{ background:var(--amber-light); color:var(--amber); }
+  .status-out{ background:#e4e7f0; color:#3f4a6b; }
+  .worker-actions{ display:flex; flex-direction:column; gap:5px; flex-shrink:0; }
+
+  table{ width:100%; border-collapse:collapse; font-size:13.5px; }
+  th, td{ padding:10px 6px; text-align:center; }
+  thead th{ font-size:11.5px; color:var(--muted); font-weight:700; border-bottom:2px solid var(--line); text-transform:uppercase; letter-spacing:.03em; }
+  tbody tr{ border-bottom:1px solid var(--line); }
+  tbody tr:last-child{ border-bottom:none; }
+  td.name{ text-align:right; font-weight:700; }
+  td.deduction{ color:var(--red); font-family:'IBM Plex Mono',monospace; }
+  td.net{ color:var(--brand-dark); font-weight:700; font-family:'IBM Plex Mono',monospace; }
+
+  .summary-strip{ display:flex; justify-content:space-between; background:var(--brand-dark); color:#fff; border-radius:12px; padding:14px 16px; margin-top:14px; font-size:13px; }
+  .summary-strip b{ display:block; font-size:17px; font-family:'IBM Plex Mono',monospace; margin-top:2px; }
+
+  tr.report-row{ cursor:pointer; }
+  tr.report-row:active{ background:var(--brand-light); }
+  tr.report-row .caret{ display:inline-block; margin-inline-end:4px; color:var(--muted); font-size:11px; transition:.15s; }
+  tr.report-row.open .caret{ transform:rotate(90deg); }
+  tr.detail-row td{ padding:0; }
+  .detail-wrap{ overflow:hidden; max-height:0; transition:max-height .2s ease; background:var(--paper); }
+  tr.detail-row.open .detail-wrap{ max-height:1000px; }
+  .detail-inner{ padding:10px 8px 14px; }
+  table.detail-table{ font-size:12px; }
+  table.detail-table th, table.detail-table td{ padding:6px 4px; }
+  table.detail-table thead th{ border-bottom:1px solid var(--line); }
+  table.detail-table td.ddate{ text-align:right; }
+  table.detail-table td.dded{ color:var(--red); font-family:'IBM Plex Mono',monospace; }
+  .detail-empty{ text-align:center; color:var(--muted); padding:10px; font-size:12.5px; }
+
+  .empty{ text-align:center; color:var(--muted); font-size:13.5px; padding:30px 10px; }
+
+  .model-banner{ display:flex; align-items:center; gap:10px; background:var(--amber-light); color:var(--amber); border-radius:12px; padding:12px 14px; font-size:12.5px; font-weight:700; margin-bottom:16px; }
+  .model-banner.ready{ background:var(--brand-light); color:var(--brand-dark); }
+  .spinner{ width:16px; height:16px; border-radius:50%; border:2.5px solid rgba(0,0,0,.15); border-top-color:currentColor; animation:spin .8s linear infinite; flex-shrink:0; }
+  @keyframes spin{ to{ transform:rotate(360deg); } }
+
+  .toast{ position:fixed; bottom:22px; left:50%; transform:translateX(-50%) translateY(20px); background:var(--ink); color:#fff; padding:12px 20px; border-radius:10px; font-size:13.5px; font-weight:700; opacity:0; transition:.25s; pointer-events:none; z-index:99; max-width:90%; text-align:center; }
+  .toast.show{ opacity:1; transform:translateX(-50%) translateY(0); }
+  .toast.warn{ background:var(--red); }
+  .toast.ok{ background:var(--brand-dark); }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="header-inner">
+    <div class="eyebrow">نظام الحضور الداخلي</div>
+    <h1>الحضور بالتعرف على الوجه</h1>
+    <div class="sub">وجّه الكاميرا نحو وجهك ليُسجَّل حضورك تلقائياً</div>
+    <div class="clock-strip">
+      <div class="date" id="todayDate">—</div>
+      <div class="time mono" id="liveClock">--:--:--</div>
+    </div>
+  </div>
+</header>
+
+<main>
+  <div class="model-banner" id="modelBanner">
+    <div class="spinner"></div>
+    <span id="modelBannerText">جاري تحميل نظام التعرف على الوجه...</span>
+  </div>
+
+  <div class="tabs">
+    <button class="tab-btn active" data-tab="checkin">تسجيل الحضور</button>
+    <button class="tab-btn" data-tab="workers">العمال</button>
+    <button class="tab-btn" data-tab="reports">التقارير</button>
+    <button class="tab-btn" data-tab="settings">الإعدادات</button>
+  </div>
+
+  <!-- تبويب تسجيل الحضور بالكاميرا -->
+  <section class="panel active" id="panel-checkin">
+    <div class="card">
+      <h2>التعرف التلقائي على الوجه</h2>
+      <div class="hint">اجعل وجهك يظهر بوضوح داخل الإطار — سيتم التسجيل تلقائياً عند التعرف عليه</div>
+
+      <div class="cam-wrap" id="checkinCamWrap">
+        <video id="checkinVideo" autoplay playsinline muted></video>
+        <div class="cam-placeholder" id="checkinPlaceholder">اضغط "تشغيل الكاميرا" للبدء</div>
+        <div class="cam-status" id="checkinStatus" style="display:none;"></div>
+      </div>
+
+      <div class="cam-controls">
+        <button class="btn btn-primary" id="startCheckinBtn" onclick="startCheckinCamera()" disabled>تشغيل الكاميرا</button>
+        <button class="btn btn-danger" id="stopCheckinBtn" onclick="stopCheckinCamera()" style="display:none;">إيقاف الكاميرا</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>سجل اليوم</h2>
+      <div id="todayLog"></div>
+    </div>
+  </section>
+
+  <!-- تبويب إدارة العمال -->
+  <section class="panel" id="panel-workers">
+
+    <div class="card">
+      <h2>إضافة عامل جديد</h2>
+      <div class="hint">صوّر وجه العامل ليتمكن النظام من التعرف عليه تلقائياً كل يوم</div>
+
+      <div class="field">
+        <label>اسم العامل</label>
+        <input type="text" id="newWorkerName" placeholder="مثال: أحمد محمد">
+      </div>
+      <div class="field">
+        <label>الراتب الأساسي الشهري</label>
+        <input type="number" id="newWorkerSalary" placeholder="0" inputmode="decimal">
+      </div>
+
+      <div class="face-check pending" id="captureStatusBox">لم يتم تصوير الوجه بعد</div>
+
+      <div class="cam-wrap" id="addCamWrap">
+        <video id="addVideo" autoplay playsinline muted></video>
+        <canvas id="addCanvas" style="display:none;"></canvas>
+        <div class="cam-placeholder" id="addPlaceholder">اضغط "تشغيل الكاميرا" لتصوير الوجه</div>
+      </div>
+
+      <div class="cam-controls">
+        <button class="btn btn-ghost" id="startAddCamBtn" onclick="startAddCamera()" disabled>تشغيل الكاميرا</button>
+        <button class="btn btn-amber" id="captureFaceBtn" onclick="captureFace()" style="display:none;">التقاط الوجه</button>
+      </div>
+
+      <button class="btn btn-primary btn-block" onclick="saveNewWorker()">حفظ العامل</button>
+    </div>
+
+    <div class="card">
+      <h2>قائمة العمال</h2>
+      <div id="workersList"></div>
+    </div>
+  </section>
+
+  <!-- تبويب التقارير -->
+  <section class="panel" id="panel-reports">
+    <div class="card">
+      <h2>التقرير الشهري</h2>
+      <div class="row2">
+        <div class="field">
+          <label>الشهر</label>
+          <select id="reportMonth"></select>
+        </div>
+        <div class="field">
+          <label>السنة</label>
+          <select id="reportYear"></select>
+        </div>
+      </div>
+      <div id="reportTableWrap">
+        <table>
+          <thead>
+            <tr>
+              <th style="text-align:right">العامل</th>
+              <th>الخصومات</th>
+              <th>أيام الحضور</th>
+              <th>صافي الراتب</th>
+            </tr>
+          </thead>
+          <tbody id="reportBody"></tbody>
+        </table>
+      </div>
+      <div class="summary-strip">
+        <div>إجمالي الخصومات<b id="totalDeductionAll" class="mono">0</b></div>
+        <div style="text-align:left">إجمالي صافي الرواتب<b id="totalNetAll" class="mono">0</b></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- تبويب الإعدادات -->
+  <section class="panel" id="panel-settings">
+    <div class="card">
+      <h2>إعدادات الدوام</h2>
+      <div class="hint">هذه القيم تُستخدم في حساب التأخير لكل تسجيل حضور جديد</div>
+      <div class="field">
+        <label>وقت الدوام الرسمي</label>
+        <input type="time" id="officialTime">
+      </div>
+      <div class="field">
+        <label>قيمة خصم دقيقة التأخير</label>
+        <input type="number" id="lateValue" step="0.1" inputmode="decimal">
+      </div>
+      <button class="btn btn-primary" onclick="saveSettings()">حفظ الإعدادات</button>
+    </div>
+
+    <div class="card">
+      <h2>إعدادات الانصراف</h2>
+      <div class="hint">وقت الانصراف الرسمي يُستخدم لحساب خصم الخروج المبكر، وأيضاً كموعد لتسجيل انصراف جميع العمال تلقائياً (يتطلب بقاء الصفحة مفتوحة على الجهاز في ذلك الوقت)</div>
+      <div class="field">
+        <label>وقت الانصراف الرسمي</label>
+        <input type="time" id="checkoutTime">
+      </div>
+      <div class="field">
+        <label>قيمة خصم دقيقة الخروج المبكر</label>
+        <input type="number" id="earlyLeaveValue" step="0.1" inputmode="decimal">
+      </div>
+      <div class="field" style="display:flex; align-items:center; gap:8px;">
+        <input type="checkbox" id="autoCheckoutOn" style="width:auto;">
+        <label style="margin:0;">تفعيل تسجيل الانصراف التلقائي لجميع العمال عند هذا الوقت</label>
+      </div>
+      <button class="btn btn-primary" onclick="saveSettings()">حفظ إعدادات الانصراف</button>
+    </div>
+
+    <div class="card">
+      <h2>دقة التعرف على الوجه</h2>
+      <div class="hint">قيمة أقل = تشابه أكثر صرامة (أصعب في الخداع، وقد يرفض أحياناً). القيمة الافتراضية 0.55</div>
+      <div class="field">
+        <label>حد التشابه (0.3 - 0.7)</label>
+        <input type="number" id="matchThreshold" step="0.01" min="0.3" max="0.7" inputmode="decimal">
+      </div>
+      <button class="btn btn-primary" onclick="saveSettings()">حفظ</button>
+    </div>
+
+    <div class="card">
+      <h2>إدارة البيانات</h2>
+      <div class="hint">جميع البيانات وملامح الوجوه محفوظة داخل هذا الملف على جهازك فقط (localStorage)</div>
+      <button class="btn btn-danger btn-block" onclick="resetAll()">حذف جميع البيانات والبدء من جديد</button>
+    </div>
+  </section>
+</main>
+
+<div class="toast" id="toast"></div>
+
+<script>
+/* ---------------------------------------------------------
+   طبقة التخزين — localStorage
+--------------------------------------------------------- */
+const STORE_KEY = "attendance_app_data_v2";
+
+function loadData(){
+  const raw = localStorage.getItem(STORE_KEY);
+  if(raw){
+    try{ return JSON.parse(raw); }catch(e){}
+  }
+  return {
+    settings: { officialTime: "08:00", lateValue: 1, matchThreshold: 0.55, checkoutTime: "17:00", earlyLeaveValue: 1, autoCheckoutOn: true, lastAutoCheckoutDate: null },
+    workers: [],       // {id, name, salary, descriptor:[128], photo:dataURL|null}
+    attendance: []      // {workerId, date, checkIn, minutesLate, deduction, source, checkOut, minutesEarly, checkOutDeduction, checkOutSource}
+  };
+}
+function saveData(){ localStorage.setItem(STORE_KEY, JSON.stringify(DATA)); }
+let DATA = loadData();
+if(DATA.settings.matchThreshold === undefined) DATA.settings.matchThreshold = 0.55;
+if(DATA.settings.checkoutTime === undefined) DATA.settings.checkoutTime = "17:00";
+if(DATA.settings.earlyLeaveValue === undefined) DATA.settings.earlyLeaveValue = 1;
+if(DATA.settings.autoCheckoutOn === undefined) DATA.settings.autoCheckoutOn = true;
+if(DATA.settings.lastAutoCheckoutDate === undefined) DATA.settings.lastAutoCheckoutDate = null;
+
+/* ---------------------------------------------------------
+   أدوات مساعدة
+--------------------------------------------------------- */
+function uid(){ return Date.now().toString(36) + Math.random().toString(36).slice(2,7); }
+function todayStr(){
+  const d = new Date();
+  return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
+}
+function showToast(msg, type=""){
+  const t = document.getElementById("toast");
+  t.textContent = msg;
+  t.className = "toast show " + type;
+  clearTimeout(window._toastTimer);
+  window._toastTimer = setTimeout(()=> t.className = "toast", 3200);
+}
+function fmt(n){ return Number(n).toLocaleString('en-US', {minimumFractionDigits:0, maximumFractionDigits:2}); }
+function escapeHTML(str){
+  const div = document.createElement("div");
+  div.textContent = str;
+  return div.innerHTML;
+}
+
+/* ---------------------------------------------------------
+   الساعة الحية + عنوان اليوم
+--------------------------------------------------------- */
+const arabicDays = ["الأحد","الاثنين","الثلاثاء","الأربعاء","الخميس","الجمعة","السبت"];
+const arabicMonths = ["يناير","فبراير","مارس","أبريل","مايو","يونيو","يوليو","أغسطس","سبتمبر","أكتوبر","نوفمبر","ديسمبر"];
+
+function tickClock(){
+  const d = new Date();
+  document.getElementById("liveClock").textContent =
+    String(d.getHours()).padStart(2,"0")+":"+String(d.getMinutes()).padStart(2,"0")+":"+String(d.getSeconds()).padStart(2,"0");
+  document.getElementById("todayDate").textContent =
+    arabicDays[d.getDay()] + " — " + d.getDate() + " " + arabicMonths[d.getMonth()] + " " + d.getFullYear();
+}
+setInterval(tickClock, 1000);
+tickClock();
+
+/* ---------------------------------------------------------
+   التبويبات
+--------------------------------------------------------- */
+document.querySelectorAll(".tab-btn").forEach(btn=>{
+  btn.addEventListener("click", ()=>{
+    document.querySelectorAll(".tab-btn").forEach(b=>b.classList.remove("active"));
+    document.querySelectorAll(".panel").forEach(p=>p.classList.remove("active"));
+    btn.classList.add("active");
+    document.getElementById("panel-"+btn.dataset.tab).classList.add("active");
+
+    if(btn.dataset.tab !== "checkin") stopCheckinCamera();
+    if(btn.dataset.tab !== "workers") stopAddCamera();
+
+    if(btn.dataset.tab === "reports") renderReport();
+    if(btn.dataset.tab === "checkin") renderTodayLog();
+  });
+});
+
+/* ---------------------------------------------------------
+   محرك التعرف على الوجه (face-api.js)
+--------------------------------------------------------- */
+const MODEL_URL = "https://cdn.jsdelivr.net/gh/justadudewhohacks/face-api.js@master/weights";
+let modelsReady = false;
+
+async function loadFaceModels(){
+  const banner = document.getElementById("modelBanner");
+  const bannerText = document.getElementById("modelBannerText");
+  try{
+    await waitFor(() => typeof faceapi !== "undefined");
+
+    await faceapi.nets.tinyFaceDetector.loadFromUri(MODEL_URL);
+    await faceapi.nets.faceLandmark68Net.loadFromUri(MODEL_URL);
+    await faceapi.nets.faceRecognitionNet.loadFromUri(MODEL_URL);
+
+    modelsReady = true;
+    banner.classList.add("ready");
+    banner.querySelector(".spinner").style.display = "none";
+    bannerText.textContent = "نظام التعرف على الوجه جاهز ✔";
+    setTimeout(()=> banner.style.display = "none", 2200);
+
+    document.getElementById("startCheckinBtn").disabled = false;
+    document.getElementById("startAddCamBtn").disabled = false;
+  }catch(err){
+    banner.querySelector(".spinner").style.display = "none";
+    bannerText.textContent = "تعذر تحميل نظام التعرف على الوجه — تأكد من الاتصال بالإنترنت ثم أعد فتح الصفحة";
+    banner.style.background = "var(--red-light)";
+    banner.style.color = "var(--red)";
+    console.error(err);
+  }
+}
+function waitFor(cond){
+  return new Promise(resolve=>{
+    const check = () => cond() ? resolve() : setTimeout(check, 100);
+    check();
+  });
+}
+loadFaceModels();
+
+function getDescriptorFn(){
+  return new faceapi.TinyFaceDetectorOptions({ inputSize: 320, scoreThreshold: 0.5 });
+}
+
+/* ---------------------------------------------------------
+   كاميرا "إضافة عامل" — تصوير الوجه
+--------------------------------------------------------- */
+let addStream = null;
+let capturedDescriptor = null;
+let capturedPhoto = null;
+
+async function startAddCamera(){
+  if(!modelsReady){ showToast("نظام التعرف على الوجه لا يزال قيد التحميل", "warn"); return; }
+  try{
+    addStream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: "user" }, audio:false });
+    const video = document.getElementById("addVideo");
+    video.srcObject = addStream;
+    document.getElementById("addPlaceholder").style.display = "none";
+    document.getElementById("startAddCamBtn").style.display = "none";
+    document.getElementById("captureFaceBtn").style.display = "inline-block";
+  }catch(err){
+    showToast("تعذر الوصول إلى الكاميرا — تحقق من الأذونات", "warn");
+    console.error(err);
+  }
+}
+function stopAddCamera(){
+  if(addStream){
+    addStream.getTracks().forEach(t=>t.stop());
+    addStream = null;
+  }
+  document.getElementById("addPlaceholder").style.display = "flex";
+  document.getElementById("startAddCamBtn").style.display = "inline-block";
+  document.getElementById("captureFaceBtn").style.display = "none";
+}
+
+async function captureFace(){
+  const video = document.getElementById("addVideo");
+  const result = await faceapi.detectSingleFace(video, getDescriptorFn())
+    .withFaceLandmarks()
+    .withFaceDescriptor();
+
+  if(!result){
+    showToast("لم يتم العثور على وجه واضح — اقترب من الكاميرا وحاول مجدداً", "warn");
+    return;
+  }
+
+  capturedDescriptor = Array.from(result.descriptor);
+
+  const canvas = document.getElementById("addCanvas");
+  const size = 160;
+  canvas.width = size; canvas.height = size;
+  const ctx = canvas.getContext("2d");
+  const vw = video.videoWidth, vh = video.videoHeight;
+  const minSide = Math.min(vw, vh);
+  ctx.translate(size, 0); ctx.scale(-1, 1);
+  ctx.drawImage(video, (vw-minSide)/2, (vh-minSide)/2, minSide, minSide, 0, 0, size, size);
+  capturedPhoto = canvas.toDataURL("image/jpeg", 0.85);
+
+  const box = document.getElementById("captureStatusBox");
+  box.classList.remove("pending");
+  box.textContent = "تم التقاط الوجه بنجاح ✔ يمكنك الآن حفظ العامل";
+
+  showToast("تم تسجيل ملامح الوجه", "ok");
+  stopAddCamera();
+}
+
+/* ---------------------------------------------------------
+   إدارة العمال
+--------------------------------------------------------- */
+function saveNewWorker(){
+  const nameInput = document.getElementById("newWorkerName");
+  const salaryInput = document.getElementById("newWorkerSalary");
+  const name = nameInput.value.trim();
+  const salary = parseFloat(salaryInput.value) || 0;
+
+  if(!name){ showToast("الرجاء إدخال اسم العامل", "warn"); return; }
+  if(DATA.workers.some(w => w.name === name)){ showToast("هذا الاسم موجود مسبقاً", "warn"); return; }
+
+  if(!capturedDescriptor){
+    if(!confirm("لم يتم تصوير وجه العامل — سيحتاج إلى تسجيل حضور يدوي لاحقاً. متابعة بدون بصمة وجه؟")) return;
+  }
+
+  DATA.workers.push({
+    id: uid(),
+    name,
+    salary,
+    descriptor: capturedDescriptor,
+    photo: capturedPhoto
+  });
+  saveData();
+
+  nameInput.value = "";
+  salaryInput.value = "";
+  capturedDescriptor = null;
+  capturedPhoto = null;
+  const box = document.getElementById("captureStatusBox");
+  box.classList.add("pending");
+  box.textContent = "لم يتم تصوير الوجه بعد";
+
+  renderWorkers();
+  showToast("تمت إضافة العامل");
+}
+
+function deleteWorker(id){
+  const w = DATA.workers.find(w=>w.id===id);
+  if(!w) return;
+  if(!confirm(`حذف العامل "${w.name}" وكل سجلاته وملامح وجهه؟`)) return;
+  DATA.workers = DATA.workers.filter(w=>w.id!==id);
+  DATA.attendance = DATA.attendance.filter(a=>a.workerId!==id);
+  saveData();
+  renderWorkers();
+  showToast("تم حذف العامل", "warn");
+}
+
+function getTodayAttendance(workerId){
+  const t = todayStr();
+  return DATA.attendance.find(a => a.workerId===workerId && a.date===t);
+}
+
+function checkInWorker(workerId, source){
+  if(getTodayAttendance(workerId)) return { already:true };
+
+  const now = new Date();
+  const [oh, om] = DATA.settings.officialTime.split(":").map(Number);
+  const official = new Date(now.getFullYear(), now.getMonth(), now.getDate(), oh, om, 0);
+  const diffMinutes = Math.floor((now - official) / 60000);
+
+  let minutesLate = 0, deduction = 0;
+  if(diffMinutes > 0){
+    minutesLate = diffMinutes;
+    deduction = Math.round(minutesLate * DATA.settings.lateValue * 100) / 100;
+  }
+  const checkInTime = String(now.getHours()).padStart(2,"0")+":"+String(now.getMinutes()).padStart(2,"0")+":"+String(now.getSeconds()).padStart(2,"0");
+
+  DATA.attendance.push({ workerId, date: todayStr(), checkIn: checkInTime, minutesLate, deduction, source });
+  saveData();
+  return { already:false, minutesLate, deduction, checkInTime };
+}
+
+function manualCheckIn(workerId){
+  const w = DATA.workers.find(w=>w.id===workerId);
+  const res = checkInWorker(workerId, "manual");
+  if(res.already){ showToast("تم تسجيل حضور هذا العامل مسبقاً اليوم", "warn"); return; }
+  renderWorkers(); renderTodayLog();
+  if(res.minutesLate > 0){
+    showToast(`${w.name}: تسجيل ${res.checkInTime} — تأخير ${res.minutesLate} د — خصم ${fmt(res.deduction)}`, "warn");
+  }else{
+    showToast(`${w.name}: تسجيل حضور ${res.checkInTime} — بدون تأخير ✔`, "ok");
+  }
+}
+
+/* ---------------------------------------------------------
+   تسجيل الانصراف (يدوي / تلقائي جماعي)
+--------------------------------------------------------- */
+function checkOutWorker(workerId, source){
+  const rec = getTodayAttendance(workerId);
+  if(!rec) return { none:true };
+  if(rec.checkOut) return { already:true };
+
+  const now = new Date();
+  const [oh, om] = DATA.settings.checkoutTime.split(":").map(Number);
+  const official = new Date(now.getFullYear(), now.getMonth(), now.getDate(), oh, om, 0);
+  const diffMinutes = Math.floor((official - now) / 60000); // موجب = انصراف مبكر
+
+  let minutesEarly = 0, checkOutDeduction = 0;
+  if(diffMinutes > 0){
+    minutesEarly = diffMinutes;
+    checkOutDeduction = Math.round(minutesEarly * DATA.settings.earlyLeaveValue * 100) / 100;
+  }
+  const checkOutTime = String(now.getHours()).padStart(2,"0")+":"+String(now.getMinutes()).padStart(2,"0")+":"+String(now.getSeconds()).padStart(2,"0");
+
+  rec.checkOut = checkOutTime;
+  rec.minutesEarly = minutesEarly;
+  rec.checkOutDeduction = checkOutDeduction;
+  rec.checkOutSource = source;
+  saveData();
+  return { none:false, already:false, minutesEarly, checkOutDeduction, checkOutTime };
+}
+
+function manualCheckOut(workerId){
+  const w = DATA.workers.find(w=>w.id===workerId);
+  const res = checkOutWorker(workerId, "manual");
+  if(res.none){ showToast("لم يسجَّل حضور هذا العامل اليوم بعد", "warn"); return; }
+  if(res.already){ showToast("تم تسجيل انصراف هذا العامل مسبقاً اليوم", "warn"); return; }
+  renderWorkers(); renderTodayLog();
+  if(res.minutesEarly > 0){
+    showToast(`${w.name}: انصراف ${res.checkOutTime} — مبكر ${res.minutesEarly} د — خصم ${fmt(res.checkOutDeduction)}`, "warn");
+  }else{
+    showToast(`${w.name}: تسجيل انصراف ${res.checkOutTime} ✔`, "ok");
+  }
+}
+
+/* ---------------------------------------------------------
+   الانصراف الجماعي التلقائي — في وقت الانصراف الرسمي
+--------------------------------------------------------- */
+function runAutoCheckoutIfDue(){
+  if(!DATA.settings.autoCheckoutOn) return;
+  if(!DATA.settings.checkoutTime) return;
+
+  const now = new Date();
+  const t = todayStr();
+  if(DATA.settings.lastAutoCheckoutDate === t) return; // نُفِّذ اليوم مسبقاً
+
+  const [oh, om] = DATA.settings.checkoutTime.split(":").map(Number);
+  const target = new Date(now.getFullYear(), now.getMonth(), now.getDate(), oh, om, 0);
+  if(now < target) return; // لم يحن الوقت بعد
+
+  let count = 0;
+  DATA.workers.forEach(w=>{
+    const rec = getTodayAttendance(w.id);
+    if(rec && !rec.checkOut){
+      rec.checkOut = String(target.getHours()).padStart(2,"0")+":"+String(target.getMinutes()).padStart(2,"0")+":00";
+      rec.minutesEarly = 0;
+      rec.checkOutDeduction = 0;
+      rec.checkOutSource = "auto";
+      count++;
+    }
+  });
+  DATA.settings.lastAutoCheckoutDate = t;
+  saveData();
+
+  if(count > 0){
+    showToast(`تم تسجيل الانصراف التلقائي لـ ${count} عامل عند الساعة ${DATA.settings.checkoutTime}`, "ok");
+  }
+  renderWorkers(); renderTodayLog();
+}
+setInterval(runAutoCheckoutIfDue, 20000);
+
+function renderWorkers(){
+  const list = document.getElementById("workersList");
+  list.innerHTML = "";
+  if(DATA.workers.length === 0){
+    list.innerHTML = `<div class="empty">لا يوجد عمال بعد — أضف أول عامل من الأعلى</div>`;
+    return;
+  }
+  DATA.workers.slice().sort((a,b)=>a.name.localeCompare(b.name,'ar')).forEach(w=>{
+    const att = getTodayAttendance(w.id);
+    let statusHTML;
+    if(!att){
+      statusHTML = w.descriptor
+        ? `<span class="status-pill status-none">لم يسجل حضور بعد</span>`
+        : `<span class="status-pill status-noface">بدون بصمة وجه</span>`;
+    }else if(att.checkOut){
+      const parts = [`انصرف ${att.checkOut.slice(0,5)}${att.checkOutSource==='auto' ? ' (تلقائي)' : ''}`];
+      if(att.minutesEarly > 0) parts.push(`مبكر ${att.minutesEarly} د — خصم ${fmt(att.checkOutDeduction)}`);
+      statusHTML = `<span class="status-pill status-out">${parts.join(' · ')}</span>`;
+    }else if(att.minutesLate > 0){
+      statusHTML = `<span class="status-pill status-late">تأخير ${att.minutesLate} د — خصم ${fmt(att.deduction)}</span>`;
+    }else{
+      statusHTML = `<span class="status-pill status-ok">حضر ${att.checkIn}${att.source==='camera' ? ' 📷' : ''}</span>`;
+    }
+
+    const avatarHTML = w.photo
+      ? `<img class="worker-avatar" src="${w.photo}" alt="">`
+      : `<div class="worker-avatar no-photo">${escapeHTML(w.name.trim()[0]||'?')}</div>`;
+
+    let actionBtn = "";
+    if(!att){
+      actionBtn = `<button class="btn btn-primary btn-sm" onclick="manualCheckIn('${w.id}')">حضور يدوي</button>`;
+    }else if(!att.checkOut){
+      actionBtn = `<button class="btn btn-amber btn-sm" onclick="manualCheckOut('${w.id}')">تسجيل انصراف</button>`;
+    }
+
+    const row = document.createElement("div");
+    row.className = "worker-item";
+    row.innerHTML = `
+      <div class="worker-left">
+        ${avatarHTML}
+        <div>
+          <div class="worker-name">${escapeHTML(w.name)}</div>
+          <div class="worker-salary">الراتب الأساسي: ${fmt(w.salary)}</div>
+          <div>${statusHTML}</div>
+        </div>
+      </div>
+      <div class="worker-actions">
+        ${actionBtn}
+        <button class="btn btn-danger btn-sm" onclick="deleteWorker('${w.id}')">حذف</button>
+      </div>
+    `;
+    list.appendChild(row);
+  });
+}
+
+function renderTodayLog(){
+  const wrap = document.getElementById("todayLog");
+  const t = todayStr();
+  const records = DATA.attendance
+    .filter(a=>a.date===t)
+    .sort((a,b)=> b.checkIn.localeCompare(a.checkIn));
+
+  if(records.length === 0){
+    wrap.innerHTML = `<div class="empty">لا يوجد أي تسجيل حضور اليوم بعد</div>`;
+    return;
+  }
+  wrap.innerHTML = "";
+  records.forEach(r=>{
+    const w = DATA.workers.find(w=>w.id===r.workerId);
+    if(!w) return;
+    const pill = r.minutesLate>0
+      ? `<span class="status-pill status-late">تأخير ${r.minutesLate} د — خصم ${fmt(r.deduction)}</span>`
+      : `<span class="status-pill status-ok">بدون تأخير</span>`;
+    let outLine = "";
+    if(r.checkOut){
+      const outPill = r.minutesEarly>0
+        ? `<span class="status-pill status-out">انصرف ${r.checkOut.slice(0,5)} — مبكر ${r.minutesEarly} د — خصم ${fmt(r.checkOutDeduction)}${r.checkOutSource==='auto' ? ' (تلقائي)' : ''}</span>`
+        : `<span class="status-pill status-out">انصرف ${r.checkOut.slice(0,5)}${r.checkOutSource==='auto' ? ' (تلقائي)' : ''}</span>`;
+      outLine = `<div style="margin-top:4px">${outPill}</div>`;
+    }
+    const row = document.createElement("div");
+    row.className = "worker-item";
+    row.innerHTML = `
+      <div class="worker-left">
+        ${w.photo ? `<img class="worker-avatar" src="${w.photo}" alt="">` : `<div class="worker-avatar no-photo">${escapeHTML(w.name.trim()[0]||'?')}</div>`}
+        <div>
+          <div class="worker-name">${escapeHTML(w.name)}</div>
+          <div class="worker-salary">${r.checkIn} ${r.source==='camera' ? '· بالكاميرا 📷' : '· يدوي'}</div>
+          <div>${pill}</div>
+          ${outLine}
+        </div>
+      </div>
+    `;
+    wrap.appendChild(row);
+  });
+}
+
+/* ---------------------------------------------------------
+   كاميرا تسجيل الحضور (التعرف التلقائي المستمر)
+--------------------------------------------------------- */
+let checkinStream = null;
+let checkinInterval = null;
+
+async function startCheckinCamera(){
+  if(!modelsReady){ showToast("نظام التعرف على الوجه لا يزال قيد التحميل", "warn"); return; }
+  const workersWithFace = DATA.workers.filter(w=>w.descriptor);
+  if(workersWithFace.length === 0){
+    showToast("لا يوجد أي عامل مسجَّل ببصمة وجه بعد — أضف عاملاً من تبويب العمال", "warn");
+    return;
+  }
+  try{
+    checkinStream = await navigator.mediaDevices.getUserMedia({ video:{ facingMode:"user" }, audio:false });
+    const video = document.getElementById("checkinVideo");
+    video.srcObject = checkinStream;
+    document.getElementById("checkinPlaceholder").style.display = "none";
+    document.getElementById("startCheckinBtn").style.display = "none";
+    document.getElementById("stopCheckinBtn").style.display = "inline-block";
+
+    const statusEl = document.getElementById("checkinStatus");
+    statusEl.style.display = "block";
+    statusEl.className = "cam-status";
+    statusEl.textContent = "🔍 جاري البحث عن وجه...";
+
+    checkinInterval = setInterval(scanForFace, 1100);
+  }catch(err){
+    showToast("تعذر الوصول إلى الكاميرا — تحقق من الأذونات", "warn");
+    console.error(err);
+  }
+}
+
+function stopCheckinCamera(){
+  if(checkinInterval){ clearInterval(checkinInterval); checkinInterval = null; }
+  if(checkinStream){
+    checkinStream.getTracks().forEach(t=>t.stop());
+    checkinStream = null;
+  }
+  document.getElementById("checkinPlaceholder").style.display = "flex";
+  document.getElementById("startCheckinBtn").style.display = "inline-block";
+  document.getElementById("stopCheckinBtn").style.display = "none";
+  document.getElementById("checkinStatus").style.display = "none";
+}
+
+async function scanForFace(){
+  const video = document.getElementById("checkinVideo");
+  const statusEl = document.getElementById("checkinStatus");
+  if(!video.videoWidth) return;
+
+  const result = await faceapi.detectSingleFace(video, getDescriptorFn())
+    .withFaceLandmarks()
+    .withFaceDescriptor();
+
+  if(!result){
+    statusEl.className = "cam-status";
+    statusEl.textContent = "🔍 جاري البحث عن وجه...";
+    return;
+  }
+
+  const threshold = DATA.settings.matchThreshold || 0.55;
+  let best = null, bestDist = Infinity;
+  DATA.workers.forEach(w=>{
+    if(!w.descriptor) return;
+    const dist = faceapi.euclideanDistance(result.descriptor, w.descriptor);
+    if(dist < bestDist){ bestDist = dist; best = w; }
+  });
+
+  if(!best || bestDist > threshold){
+    statusEl.className = "cam-status warn";
+    statusEl.textContent = "⚠️ وجه غير مسجَّل في النظام";
+    return;
+  }
+
+  const already = getTodayAttendance(best.id);
+  if(already){
+    statusEl.className = "cam-status ok";
+    statusEl.textContent = `✔ ${best.name} — تم تسجيل حضوره مسبقاً اليوم (${already.checkIn})`;
+    return;
+  }
+
+  const res = checkInWorker(best.id, "camera");
+  renderWorkers(); renderTodayLog();
+
+  if(res.minutesLate > 0){
+    statusEl.className = "cam-status warn";
+    statusEl.textContent = `✔ ${best.name} — تأخير ${res.minutesLate} د — خصم ${fmt(res.deduction)}`;
+    showToast(`${best.name}: تسجيل حضور بالكاميرا — تأخير ${res.minutesLate} د`, "warn");
+  }else{
+    statusEl.className = "cam-status ok";
+    statusEl.textContent = `✔ تم تسجيل حضور ${best.name} بنجاح`;
+    showToast(`${best.name}: تم تسجيل الحضور بالكاميرا ✔`, "ok");
+  }
+}
+
+/* ---------------------------------------------------------
+   الإعدادات
+--------------------------------------------------------- */
+function loadSettingsUI(){
+  document.getElementById("officialTime").value = DATA.settings.officialTime;
+  document.getElementById("lateValue").value = DATA.settings.lateValue;
+  document.getElementById("matchThreshold").value = DATA.settings.matchThreshold;
+  document.getElementById("checkoutTime").value = DATA.settings.checkoutTime;
+  document.getElementById("earlyLeaveValue").value = DATA.settings.earlyLeaveValue;
+  document.getElementById("autoCheckoutOn").checked = !!DATA.settings.autoCheckoutOn;
+}
+function saveSettings(){
+  const t = document.getElementById("officialTime").value;
+  const v = parseFloat(document.getElementById("lateValue").value);
+  const th = parseFloat(document.getElementById("matchThreshold").value);
+  const ct = document.getElementById("checkoutTime").value;
+  const ev = parseFloat(document.getElementById("earlyLeaveValue").value);
+  const autoOn = document.getElementById("autoCheckoutOn").checked;
+
+  if(!t){ showToast("الرجاء اختيار وقت الدوام الرسمي", "warn"); return; }
+  if(isNaN(v) || v < 0){ showToast("قيمة خصم التأخير يجب أن تكون رقماً موجباً", "warn"); return; }
+  if(isNaN(th) || th < 0.3 || th > 0.7){ showToast("حد التشابه يجب أن يكون بين 0.3 و 0.7", "warn"); return; }
+  if(!ct){ showToast("الرجاء اختيار وقت الانصراف الرسمي", "warn"); return; }
+  if(isNaN(ev) || ev < 0){ showToast("قيمة خصم الخروج المبكر يجب أن تكون رقماً موجباً", "warn"); return; }
+
+  DATA.settings.officialTime = t;
+  DATA.settings.lateValue = v;
+  DATA.settings.matchThreshold = th;
+  DATA.settings.checkoutTime = ct;
+  DATA.settings.earlyLeaveValue = ev;
+  DATA.settings.autoCheckoutOn = autoOn;
+  saveData();
+  showToast("تم حفظ الإعدادات بنجاح", "ok");
+}
+
+function resetAll(){
+  if(!confirm("سيتم حذف جميع العمال وسجلات الحضور وملامح الوجوه نهائياً. هل أنت متأكد؟")) return;
+  localStorage.removeItem(STORE_KEY);
+  DATA = loadData();
+  loadSettingsUI();
+  renderWorkers();
+  renderReport();
+  renderTodayLog();
+  showToast("تم حذف جميع البيانات", "warn");
+}
+
+/* ---------------------------------------------------------
+   التقارير
+--------------------------------------------------------- */
+function populateReportFilters(){
+  const monthSel = document.getElementById("reportMonth");
+  const yearSel = document.getElementById("reportYear");
+  monthSel.innerHTML = arabicMonths.map((m,i)=>`<option value="${i+1}">${m}</option>`).join("");
+  const now = new Date();
+  const years = [];
+  for(let y = now.getFullYear()-3; y <= now.getFullYear()+1; y++) years.push(y);
+  yearSel.innerHTML = years.map(y=>`<option value="${y}">${y}</option>`).join("");
+  monthSel.value = now.getMonth()+1;
+  yearSel.value = now.getFullYear();
+  monthSel.addEventListener("change", renderReport);
+  yearSel.addEventListener("change", renderReport);
+}
+
+function dayNameOf(dateStr){
+  const [y,m,d] = dateStr.split("-").map(Number);
+  return arabicDays[new Date(y, m-1, d).getDay()];
+}
+
+function buildWorkerDetailTable(records){
+  if(records.length === 0){
+    return `<div class="detail-empty">لا توجد سجلات حضور في هذا الشهر</div>`;
+  }
+  const rows = records.slice().sort((a,b)=> a.date.localeCompare(b.date)).map(r=>{
+    const dayDed = (r.deduction||0) + (r.checkOutDeduction||0);
+    const inCell = r.checkIn ? r.checkIn + (r.minutesLate>0 ? ` (تأخير ${r.minutesLate}د)` : "") : "—";
+    const outCell = r.checkOut ? r.checkOut + (r.minutesEarly>0 ? ` (مبكر ${r.minutesEarly}د)` : "") : "لم ينصرف";
+    return `
+      <tr>
+        <td class="ddate">${r.date} — ${escapeHTML(dayNameOf(r.date))}</td>
+        <td>${escapeHTML(inCell)}</td>
+        <td>${escapeHTML(outCell)}</td>
+        <td class="dded">${fmt(dayDed)}</td>
+      </tr>`;
+  }).join("");
+  return `
+    <table class="detail-table">
+      <thead>
+        <tr>
+          <th style="text-align:right">التاريخ / اليوم</th>
+          <th>الحضور</th>
+          <th>الانصراف</th>
+          <th>الخصم</th>
+        </tr>
+      </thead>
+      <tbody>${rows}</tbody>
+    </table>`;
+}
+
+function toggleReportDetail(workerId){
+  const rowEl = document.getElementById("rrow-"+workerId);
+  const detailEl = document.getElementById("drow-"+workerId);
+  const isOpen = rowEl.classList.contains("open");
+  document.querySelectorAll("#reportBody tr.report-row.open").forEach(r=>{
+    r.classList.remove("open");
+    document.getElementById("drow-"+r.dataset.workerId).classList.remove("open");
+  });
+  if(!isOpen){
+    rowEl.classList.add("open");
+    detailEl.classList.add("open");
+  }
+}
+
+function renderReport(){
+  const month = parseInt(document.getElementById("reportMonth").value);
+  const year = parseInt(document.getElementById("reportYear").value);
+  const monthStr = year + "-" + String(month).padStart(2,"0");
+  const body = document.getElementById("reportBody");
+  body.innerHTML = "";
+  let totalDeductionAll = 0, totalNetAll = 0;
+
+  if(DATA.workers.length === 0){
+    body.innerHTML = `<tr><td colspan="4"><div class="empty">لا يوجد عمال لعرض تقريرهم</div></td></tr>`;
+  } else {
+    DATA.workers.slice().sort((a,b)=>a.name.localeCompare(b.name,'ar')).forEach(w=>{
+      const records = DATA.attendance.filter(a => a.workerId===w.id && a.date.startsWith(monthStr));
+      const totalDeduction = records.reduce((s,r)=>s + (r.deduction||0) + (r.checkOutDeduction||0), 0);
+      const net = w.salary - totalDeduction;
+      totalDeductionAll += totalDeduction;
+      totalNetAll += net;
+
+      const tr = document.createElement("tr");
+      tr.className = "report-row";
+      tr.id = "rrow-"+w.id;
+      tr.dataset.workerId = w.id;
+      tr.onclick = () => toggleReportDetail(w.id);
+      tr.innerHTML = `
+        <td class="name"><span class="caret">◀</span>${escapeHTML(w.name)}</td>
+        <td class="deduction">${fmt(totalDeduction)}</td>
+        <td>${records.length}</td>
+        <td class="net">${fmt(net)}</td>
+      `;
+      body.appendChild(tr);
+
+      const dtr = document.createElement("tr");
+      dtr.className = "detail-row";
+      dtr.id = "drow-"+w.id;
+      dtr.innerHTML = `<td colspan="4"><div class="detail-wrap"><div class="detail-inner">${buildWorkerDetailTable(records)}</div></div></td>`;
+      body.appendChild(dtr);
+    });
+  }
+  document.getElementById("totalDeductionAll").textContent = fmt(totalDeductionAll);
+  document.getElementById("totalNetAll").textContent = fmt(totalNetAll);
+}
+
+/* ---------------------------------------------------------
+   التشغيل الأولي
+--------------------------------------------------------- */
+loadSettingsUI();
+renderWorkers();
+populateReportFilters();
+renderReport();
+renderTodayLog();
+runAutoCheckoutIfDue();
+</script>
+</body>
+</html>
